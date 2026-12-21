@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noor Muhannad Ahmed · AI &amp; Cybersecurity Researcher</title>
+<meta name="claude:search" content="A bilingual personal portfolio website for an AI and cybersecurity researcher. Visitors read research papers and system cards, and try three interactive security demos: an XDR attack simulator, a DNS name inspector and a malware drift chart. Dark indigo and crimson design with English and Arabic toggles.">
+<meta name="description" content="Noor Muhannad Ahmed — AI & cybersecurity researcher from Babylon, Iraq. Explainable detection systems for malware, network threats and digital evidence.">
+<meta name="theme-color" content="#0b0a1f">
+<meta property="og:title" content="Noor Muhannad Ahmed · AI & Cybersecurity Researcher">
+<meta property="og:description" content="Explainable detection systems for malware, network threats and digital evidence.">
+<meta property="og:image" content="logo-dark.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content" data-ar="انتقل إلى المحتوى">Skip to content</a>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
+
+<header class="top" id="top">
+  <a class="brand" href="#hero" aria-label="Noor Muhannad Ahmed — home">
+    <img class="logo logo-on-dark" src="logo-light.png" alt="NOOR">
+    <img class="logo logo-on-light" src="logo-dark.png" alt="NOOR">
+  </a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#lab" data-en="Live lab" data-ar="المختبر الحي">Live lab</a>
+    <a href="#research" data-en="Research" data-ar="الأبحاث">Research</a>
+    <a href="#systems" data-en="Systems" data-ar="الأنظمة">Systems</a>
+    <a href="#journey" data-en="Journey" data-ar="المسيرة">Journey</a>
+    <a href="#contact" data-en="Contact" data-ar="التواصل">Contact</a>
+  </nav>
+  <div class="actions">
+    <button class="chip-btn" id="langBtn" type="button" aria-label="Switch language">العربية</button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle theme"><span class="sun">☀</span><span class="moon">☾</span></button>
+    <button class="icon-btn menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero wrap" id="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="dot"></span><span data-en="Open to research collaboration and security roles" data-ar="منفتحة على التعاون البحثي والعمل في الأمن السيبراني">Open to research collaboration and security roles</span></p>
+    <h1>
+      <span class="name-en">Noor Muhannad Ahmed</span>
+      <span class="name-ar" lang="ar">نور مهند أحمد</span>
+    </h1>
+    <p class="role" data-en="AI & Cybersecurity Researcher · IEEE Member · TPC Reviewer" data-ar="باحثة في الذكاء الاصطناعي والأمن السيبراني · عضو IEEE · محكّمة علمية">AI &amp; Cybersecurity Researcher · IEEE Member · TPC Reviewer</p>
+    <p class="lead" data-en="I build detection systems that explain their decisions: from ransomware and malware families to network attacks, reverse engineering and digital evidence." data-ar="أبني أنظمة كشف تشرح قراراتها: من برمجيات الفدية وعائلات البرمجيات الخبيثة إلى هجمات الشبكات والهندسة العكسية والأدلة الرقمية.">I build detection systems that explain their decisions: from ransomware and malware families to network attacks, reverse engineering and digital evidence.</p>
+    <div class="cta">
+      <a class="btn primary" href="#lab" data-en="Try the live lab" data-ar="جرّب المختبر الحي">Try the live lab</a>
+      <a class="btn ghost" href="#systems" data-en="See my systems" data-ar="شاهد أنظمتي">See my systems</a>
+    </div>
+    <div class="badges">
+      <span data-en="IEEE R8 Entrepreneurship Week 2026 · Ambassador, Iraq" data-ar="سفيرة أسبوع ريادة الأعمال IEEE R8 لعام 2026 · العراق">IEEE R8 Entrepreneurship Week 2026 · Ambassador, Iraq</span>
+      <span data-en="IEEE WIE · Ambassador, Iraq" data-ar="سفيرة IEEE WIE · العراق">IEEE WIE · Ambassador, Iraq</span>
+    </div>
+  </div>
+
+  <div class="radar-card" aria-label="Animated threat radar">
+    <div class="radar-head">
+      <span class="mono">NOOR//SENSOR</span>
+      <span class="live"><i></i><b data-en="SIMULATED" data-ar="محاكاة">SIMULATED</b></span>
+    </div>
+    <canvas id="radar" width="520" height="520"></canvas>
+    <div class="radar-foot">
+      <span><i class="k ok"></i><b data-en="normal flow" data-ar="تدفق طبيعي">normal flow</b></span>
+      <span><i class="k bad"></i><b data-en="anomaly" data-ar="شذوذ">anomaly</b></span>
+      <span class="mono" id="radarMsg">—</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap stats" aria-label="Highlights">
+  <div class="stat"><strong data-count="3">0</strong><span data-en="international conference papers" data-ar="أبحاث في مؤتمرات دولية">international conference papers</span></div>
+  <div class="stat"><strong data-count="3">0</strong><span data-en="conference venues: Spain, UAE, France" data-ar="مؤتمرات في: إسبانيا، الإمارات، فرنسا">conference venues: Spain, UAE, France</span></div>
+  <div class="stat"><strong data-count="25">0</strong><span data-en="systems, studies and apps" data-ar="نظامًا ودراسة وتطبيقًا">systems, studies and apps</span></div>
+  <div class="stat"><strong data-count="2">0</strong><span data-en="IEEE ambassador roles" data-ar="سفارات في IEEE">IEEE ambassador roles</span></div>
+</section>
+
+<!-- LAB -->
+<section class="wrap block" id="lab">
+  <div class="head">
+    <p class="kicker" data-en="Live lab" data-ar="المختبر الحي">Live lab</p>
+    <h2 data-en="Press a button. Watch the defenses think." data-ar="اضغط زرًا، وشاهد كيف تفكّر الدفاعات.">Press a button. Watch the defenses think.</h2>
+    <p class="sub" data-en="Three small demos of ideas from my work. They run in your browser on simulated data, so the numbers illustrate the idea and are not measured results." data-ar="ثلاثة عروض صغيرة لأفكار من عملي، تعمل في متصفحك على بيانات محاكاة، فالأرقام توضّح الفكرة وليست نتائج مقيسة.">Three small demos of ideas from my work. They run in your browser on simulated data, so the numbers illustrate the idea and are not measured results.</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="soc" aria-selected="true"><span class="mono">A</span><b data-en="XDR attack simulator" data-ar="محاكي الهجمات XDR">XDR attack simulator</b></button>
+    <button class="tab" role="tab" data-tab="dns" aria-selected="false"><span class="mono">B</span><b data-en="DNS name inspector" data-ar="فاحص أسماء DNS">DNS name inspector</b></button>
+    <button class="tab" role="tab" data-tab="drift" aria-selected="false"><span class="mono">C</span><b data-en="Malware drift radar" data-ar="رادار انجراف البرمجيات الخبيثة">Malware drift radar</b></button>
+  </div>
+
+  <!-- A: SOC -->
+  <div class="panel active" id="panel-soc" role="tabpanel">
+    <div class="soc">
+      <div class="soc-left">
+        <p class="panel-note" data-en="Inspired by GuardSuite XDR: three detectors watch the network, a correlator links their alerts into one story, a local verifier double-checks them, and a response policy acts." data-ar="مستوحى من GuardSuite XDR: ثلاثة كواشف تراقب الشبكة، ومحلّل ارتباط يجمع تنبيهاتها في قصة واحدة، ومُتحقّق محلي يراجعها، وسياسة استجابة تتصرّف.">Inspired by GuardSuite XDR: three detectors watch the network, a correlator links their alerts into one story, a local verifier double-checks them, and a response policy acts.</p>
+        <div class="attack-btns">
+          <button class="atk" data-atk="scan"><span class="mono">T1046</span><b data-en="Port scan" data-ar="فحص المنافذ">Port scan</b></button>
+          <button class="atk" data-atk="c2"><span class="mono">T1071</span><b data-en="Botnet C2 beacon" data-ar="اتصال بوت نت C2">Botnet C2 beacon</b></button>
+          <button class="atk" data-atk="dns"><span class="mono">T1048</span><b data-en="DNS exfiltration" data-ar="تسريب عبر DNS">DNS exfiltration</b></button>
+          <button class="atk wide" data-atk="chain"><span class="mono">KILL-CHAIN</span><b data-en="Run a multi-stage attack" data-ar="شغّل هجومًا متعدد المراحل">Run a multi-stage attack</b></button>
+          <button class="atk calm" data-atk="benign"><span class="mono">GMM</span><b data-en="Benign traffic burst" data-ar="دفعة ترافيك سليمة">Benign traffic burst</b></button>
+        </div>
+        <div class="detectors">
+          <div class="det" id="det-scan"><b>ScanGuard</b><span data-en="port scans" data-ar="فحص المنافذ">port scans</span></div>
+          <div class="det" id="det-c2"><b>BotGuard</b><span data-en="botnet C2" data-ar="اتصالات C2">botnet C2</span></div>
+          <div class="det" id="det-dns"><b>DNSGuard</b><span data-en="DNS exfiltration" data-ar="تسريب DNS">DNS exfiltration</span></div>
+          <div class="det" id="det-cor"><b>Correlator</b><span data-en="links alerts" data-ar="يربط التنبيهات">links alerts</span></div>
+          <div class="det" id="det-ver"><b>Verifier</b><span data-en="local SLM check" data-ar="تحقق بنموذج محلي">local SLM check</span></div>
+        </div>
+      </div>
+      <div class="soc-right">
+        <svg id="net" viewBox="0 0 600 360" role="img" aria-label="Simulated network map"></svg>
+        <div class="chain" id="chain">
+          <span class="step" data-s="recon" data-en="Recon" data-ar="استطلاع">Recon</span><i></i>
+          <span class="step" data-s="c2" data-en="Command & control" data-ar="القيادة والتحكم">Command &amp; control</span><i></i>
+          <span class="step" data-s="exfil" data-en="Exfiltration" data-ar="تسريب">Exfiltration</span><i></i>
+          <span class="step" data-s="resp" data-en="Response" data-ar="استجابة">Response</span>
+        </div>
+        <ol class="log mono" id="log" aria-live="polite"></ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- B: DNS -->
+  <div class="panel" id="panel-dns" role="tabpanel" hidden>
+    <div class="dns">
+      <div>
+        <p class="panel-note" data-en="Type any domain. The page computes the same kind of lexical features DNSGuard looks at, scores them, and shows which features pushed the score. This is a feature preview in the browser, not the trained DNSGuard model." data-ar="اكتب أي نطاق، والصفحة تحسب نفس نوع الخصائص اللفظية التي ينظر إليها DNSGuard، وتعطي درجة وتبيّن أي الخصائص رفعتها. هذه معاينة للخصائص داخل المتصفح، وليست نموذج DNSGuard المدرَّب.">Type any domain. The page computes the same kind of lexical features DNSGuard looks at, scores them, and shows which features pushed the score. This is a feature preview in the browser, not the trained DNSGuard model.</p>
+        <label class="field">
+          <span data-en="Domain name" data-ar="اسم النطاق">Domain name</span>
+          <input id="dnsIn" class="mono" type="text" spellcheck="false" autocomplete="off" value="mail.uobabylon.edu.iq">
+        </label>
+        <div class="presets">
+          <button data-d="mail.uobabylon.edu.iq" data-en="university site" data-ar="موقع جامعي">university site</button>
+          <button data-d="www.google.com" data-en="search engine" data-ar="محرك بحث">search engine</button>
+          <button data-d="mzxw6ytboi2dgnzqgq4tsmrzha3dcobq.k3x9.exfil-cdn.net" data-en="base32 tunnel" data-ar="نفق base32">base32 tunnel</button>
+          <button data-d="4a6f686e446f65.7365637265742e747874.q.t1x.io" data-en="hex chunks" data-ar="مقاطع hex">hex chunks</button>
+        </div>
+        <div class="verdict" id="verdict">
+          <div class="gauge"><svg viewBox="0 0 120 70"><path class="g-bg" d="M10 62 A50 50 0 0 1 110 62"/><path id="gArc" class="g-fg" d="M10 62 A50 50 0 0 1 110 62"/></svg><strong id="gVal">0</strong></div>
+          <div><b id="vLabel">—</b><p id="vWhy" class="muted"></p></div>
+        </div>
+      </div>
+      <div class="xai">
+        <h3 data-en="Why this score (feature attribution)" data-ar="لماذا هذه الدرجة (إسناد الخصائص)">Why this score (feature attribution)</h3>
+        <div id="bars"></div>
+        <p class="muted small" data-en="Bars to the right raise suspicion, bars to the left lower it." data-ar="الأعمدة نحو اليمين ترفع الاشتباه، ونحو اليسار تخفضه.">Bars to the right raise suspicion, bars to the left lower it.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- C: DRIFT -->
+  <div class="panel" id="panel-drift" role="tabpanel" hidden>
+    <div class="drift">
+      <p class="panel-note" data-en="From my MDOA 2026 paper: a malware family moves through feature space over time. Forecasting where it goes next is hard, but catching the moment it jumps is useful. Move the sensitivity and watch what gets caught." data-ar="من بحثي في MDOA 2026: عائلة البرمجيات الخبيثة تتحرك في فضاء الخصائص مع الزمن. توقّع وجهتها صعب، لكن اكتشاف لحظة قفزتها مفيد. حرّك الحساسية وراقب ما يُكتشف.">From my MDOA 2026 paper: a malware family moves through feature space over time. Forecasting where it goes next is hard, but catching the moment it jumps is useful. Move the sensitivity and watch what gets caught.</p>
+      <canvas id="driftCv" width="1100" height="320"></canvas>
+      <div class="drift-ctl">
+        <label class="slider"><span data-en="Alarm threshold (×MAD)" data-ar="عتبة الإنذار (×MAD)">Alarm threshold (×MAD)</span>
+          <input type="range" id="kSl" min="1.5" max="8" step="0.1" value="4"><b class="mono" id="kVal">4.0</b></label>
+        <button class="btn ghost small" id="newFam" data-en="New family" data-ar="عائلة جديدة">New family</button>
+        <div class="counters">
+          <div><strong id="cCaught">0</strong><span data-en="jumps caught" data-ar="قفزات مكتشفة">jumps caught</span></div>
+          <div><strong id="cMissed">0</strong><span data-en="missed" data-ar="فائتة">missed</span></div>
+          <div><strong id="cFalse">0</strong><span data-en="false alarms" data-ar="إنذارات كاذبة">false alarms</span></div>
+        </div>
+      </div>
+      <div class="legend"><span><i style="background:var(--a2)"></i><b data-en="family signature" data-ar="بصمة العائلة">family signature</b></span><span><i style="background:var(--muted)"></i><b data-en="one-step forecast" data-ar="توقّع خطوة واحدة">one-step forecast</b></span><span><i style="background:var(--bad)"></i><b data-en="alarm" data-ar="إنذار">alarm</b></span><span><i class="ring"></i><b data-en="true jump" data-ar="قفزة حقيقية">true jump</b></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="wrap block" id="research">
+  <div class="head">
+    <p class="kicker" data-en="Research" data-ar="الأبحاث">Research</p>
+    <h2 data-en="Papers that are useful, honest and defensible." data-ar="أبحاث مفيدة وصادقة وقابلة للدفاع عنها.">Papers that are useful, honest and defensible.</h2>
+  </div>
+  <div class="papers">
+    <article class="paper reveal">
+      <div class="p-top"><span class="pill ok" data-en="Published · IEEE Xplore" data-ar="منشور · IEEE Xplore">Published · IEEE Xplore</span><span class="mono where">FiCloud 2026 · Granada, Spain</span></div>
+      <h3>A Hybrid Deep Learning Approach for Ransomware Detection Using 1D-CNN and DistilBERT</h3>
+      <p data-en="Numerical PE features go through a 1D-CNN while their text form goes through DistilBERT, and the two views are fused. Graduation research: 99.28% accuracy and 0.9882 F1 on the held-out test set." data-ar="خصائص ملفات PE الرقمية تمر عبر 1D-CNN، وصيغتها النصية تمر عبر DistilBERT، ثم يُدمج المنظوران. بحث التخرج: دقة 99.28% وF1 بقيمة 0.9882 على مجموعة الاختبار.">Numerical PE features go through a 1D-CNN while their text form goes through DistilBERT, and the two views are fused. Graduation research: 99.28% accuracy and 0.9882 F1 on the held-out test set.</p>
+      <div class="tags"><span>Ransomware</span><span>DistilBERT</span><span>1D-CNN</span><span>PE features</span></div>
+      <a class="link" href="https://enit.uobabylon.edu.iq/action_news.aspx?article=98600" target="_blank" rel="noopener" data-en="University of Babylon announcement →" data-ar="إعلان جامعة بابل ←">University of Babylon announcement →</a>
+    </article>
+    <article class="paper reveal">
+      <div class="p-top"><span class="pill ok" data-en="Presented · proceedings forthcoming" data-ar="قُدِّم · النشر قريبًا">Presented · proceedings forthcoming</span><span class="mono where">ICSPIS 2026 · Dubai, UAE</span></div>
+      <h3>A Two-Stage Hybrid DistilBERT–CNN Framework for Malware Detection and Multi-Class Categorization on the BODMAS Dataset</h3>
+      <p data-en="Stage one detects malware, stage two names its family across 10 families from 134,435 BODMAS samples. Includes ablations, multi-seed confidence intervals and temporal splits. With Wafaa Sallal Abboud." data-ar="المرحلة الأولى تكشف البرمجية الخبيثة، والثانية تحدد عائلتها من بين 10 عائلات على 134,435 عينة من BODMAS، مع دراسات إزالة وفترات ثقة متعددة البذور وتقسيم زمني. بالاشتراك مع وفاء صلال عبود.">Stage one detects malware, stage two names its family across 10 families from 134,435 BODMAS samples. Includes ablations, multi-seed confidence intervals and temporal splits. With Wafaa Sallal Abboud.</p>
+      <div class="tags"><span>BODMAS</span><span>Malware families</span><span>DistilBERT</span><span>CNN</span></div>
+    </article>
+    <article class="paper reveal">
+      <div class="p-top"><span class="pill acc" data-en="Accepted · sole author" data-ar="مقبول · مؤلفة منفردة">Accepted · sole author</span><span class="mono where">MDOA 2026 · Paris, France</span></div>
+      <h3>Malware Families as Dynamical Systems: Why Drift Detection Outperforms Feature-Space Forecasting</h3>
+      <p data-en="Treats each malware family as a trajectory over time and shows that detecting drift jumps is more actionable than short-horizon forecasting. Demo C above shows the idea." data-ar="يعامل كل عائلة برمجيات خبيثة كمسار عبر الزمن، ويبيّن أن كشف قفزات الانجراف أنفع من التوقّع قصير المدى. العرض C أعلاه يوضح الفكرة.">Treats each malware family as a trajectory over time and shows that detecting drift jumps is more actionable than short-horizon forecasting. Demo C above shows the idea.</p>
+      <div class="tags"><span>Concept drift</span><span>GRU</span><span>Kalman</span><span>BODMAS</span></div>
+      <a class="link" href="https://www.mdoa2026.org/" target="_blank" rel="noopener" data-en="MDOA 2026 conference →" data-ar="مؤتمر MDOA 2026 ←">MDOA 2026 conference →</a>
+    </article>
+  </div>
+  <p class="orcid"><a href="https://orcid.org/0009-0005-8126-2452" target="_blank" rel="noopener"><span class="mono">ORCID</span> 0009-0005-8126-2452</a></p>
+</section>
+
+<!-- SYSTEMS -->
+<section class="wrap block" id="systems">
+  <div class="head">
+    <p class="kicker" data-en="Systems" data-ar="الأنظمة">Systems</p>
+    <h2 data-en="Things I built to actually run." data-ar="أنظمة بنيتها لتعمل فعلًا.">Things I built to actually run.</h2>
+    <p class="sub" data-en="Six flagship systems first, then everything else I have built or am building. Some code is private; I can show it on request." data-ar="ستة أنظمة رئيسية أولًا، ثم كل ما بنيته أو أبنيه. بعض الشيفرات خاصة، ويمكنني عرضها عند الطلب.">Six flagship systems first, then everything else I have built or am building. Some code is private; I can show it on request.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter systems">
+    <button class="f active" data-f="all" data-en="All" data-ar="الكل">All</button>
+    <button class="f" data-f="net" data-en="Network defense" data-ar="دفاع الشبكات">Network defense</button>
+    <button class="f" data-f="mal" data-en="Malware & RE" data-ar="البرمجيات الخبيثة والهندسة العكسية">Malware &amp; RE</button>
+    <button class="f" data-f="for" data-en="Forensics" data-ar="الأدلة الرقمية">Forensics</button>
+    <button class="f" data-f="res" data-en="Applied research" data-ar="أبحاث تطبيقية">Applied research</button>
+    <button class="f" data-f="app" data-en="Apps" data-ar="التطبيقات">Apps</button>
+  </div>
+  <div class="sys-grid">
+    <article class="sys reveal tilt" data-cat="net">
+      <div class="sys-top"><span class="cat mono">XDR PLATFORM</span><span class="state live" data-en="Working platform" data-ar="منصة عاملة">Working platform</span></div>
+      <h3>GuardSuite XDR</h3>
+      <p data-en="One platform for network and host defense: ScanGuard, BotGuard and DNSGuard detectors, a correlator for multi-stage attacks, an offline SLM verifier that cuts false positives, a MITRE ATT&CK map and graduated automatic response." data-ar="منصة واحدة لحماية الشبكة والأجهزة: كواشف ScanGuard وBotGuard وDNSGuard، ومحلّل ارتباط للهجمات متعددة المراحل، ومُتحقّق بنموذج لغوي محلي يقلل الإنذارات الكاذبة، وخريطة MITRE ATT&CK، واستجابة تلقائية متدرجة.">One platform for network and host defense: ScanGuard, BotGuard and DNSGuard detectors, a correlator for multi-stage attacks, an offline SLM verifier that cuts false positives, a MITRE ATT&amp;CK map and graduated automatic response.</p>
+      <div class="flow mono"><span>sensors</span>→<span>3 detectors</span>→<span>correlator</span>→<span>verifier</span>→<span>response</span></div>
+      <p class="stack mono">Python · Go core · OpenSearch · Ollama · SQLite</p>
+      <a class="link" href="https://github.com/noor-muhannad" target="_blank" rel="noopener" data-en="On GitHub →" data-ar="على GitHub ←">On GitHub →</a>
+    </article>
+    <article class="sys reveal tilt" data-cat="net">
+      <div class="sys-top"><span class="cat mono">DNS SECURITY</span><span class="state live" data-en="Working prototype" data-ar="نموذج أولي عامل">Working prototype</span></div>
+      <h3>DNSGuard</h3>
+      <p data-en="Detects data exfiltration hidden in DNS. Several detection paths are fused: a CNN, Gaussian mixture models on lexical, deep and timing features, and per-incident explanations of which features fired. Captures live DNS in a bilingual web dashboard." data-ar="يكشف تسريب البيانات المخفي في DNS. يدمج عدة مسارات كشف: شبكة CNN ونماذج GMM على الخصائص اللفظية والعميقة والزمنية، مع تفسير لكل حادثة يبيّن الخصائص المؤثرة. يلتقط DNS مباشرة في لوحة ويب ثنائية اللغة.">Detects data exfiltration hidden in DNS. Several detection paths are fused: a CNN, Gaussian mixture models on lexical, deep and timing features, and per-incident explanations of which features fired. Captures live DNS in a bilingual web dashboard.</p>
+      <div class="flow mono"><span>live DNS</span>→<span>CNN + GMM paths</span>→<span>fusion</span>→<span>XAI</span></div>
+      <p class="stack mono">Python · Flask · WebSocket · SQLite</p>
+      <a class="link" href="https://github.com/noor-muhannad/DNSGuard" target="_blank" rel="noopener" data-en="Code on GitHub →" data-ar="الشيفرة على GitHub ←">Code on GitHub →</a>
+    </article>
+    <article class="sys reveal tilt" data-cat="mal">
+      <div class="sys-top"><span class="cat mono">REVERSE ENGINEERING</span><span class="state dev" data-en="In development" data-ar="قيد التطوير">In development</span></div>
+      <h3>ENKI <span class="ar-name" lang="ar">إنكي</span></h3>
+      <p data-en="An agentic AI platform for reverse engineering software you are authorized to analyze. It identifies known algorithms, recompiles decompiled code, and rebuilds functionality as new clean-room source, then tests that the behavior matches. Runs on free, open models." data-ar="منصة ذكاء اصطناعي وكيلية للهندسة العكسية للبرمجيات المصرَّح بتحليلها. تتعرّف على الخوارزميات المعروفة، وتعيد ترجمة الشيفرة المفكَّكة، وتعيد بناء الوظائف بشيفرة جديدة نظيفة، ثم تختبر تطابق السلوك. تعمل بنماذج مفتوحة ومجانية.">An agentic AI platform for reverse engineering software you are authorized to analyze. It identifies known algorithms, recompiles decompiled code, and rebuilds functionality as new clean-room source, then tests that the behavior matches. Runs on free, open models.</p>
+      <div class="flow mono"><span>binary</span>→<span>identify</span>→<span>recompile</span>→<span>clean-room</span>→<span>validate</span></div>
+      <p class="stack mono">Ghidra · angr · open LLMs · Python</p>
+      <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+    </article>
+    <article class="sys reveal tilt" data-cat="net">
+      <div class="sys-top"><span class="cat mono">PREEMPTIVE DEFENSE</span><span class="state dev" data-en="In development" data-ar="قيد التطوير">In development</span></div>
+      <h3>NINURTA <span class="ar-name" lang="ar">نينورتا</span></h3>
+      <p data-en="A preemptive cyber-defense platform built around a digital twin of the network. It rehearses attacks on the twin, plans defenses with generative AI and checks them for safety before anything touches the real system. Being prepared for the IEEE IES Generative AI Challenge 2027." data-ar="منصة دفاع سيبراني استباقي مبنية حول توأم رقمي للشبكة. تجرّب الهجمات على التوأم، وتخطط الدفاعات بالذكاء الاصطناعي التوليدي، وتتحقق من سلامتها قبل أن تمس النظام الحقيقي. قيد التحضير لتحدي IEEE IES للذكاء الاصطناعي التوليدي 2027.">A preemptive cyber-defense platform built around a digital twin of the network. It rehearses attacks on the twin, plans defenses with generative AI and checks them for safety before anything touches the real system. Being prepared for the IEEE IES Generative AI Challenge 2027.</p>
+      <div class="flow mono"><span>digital twin</span>→<span>rehearse</span>→<span>plan</span>→<span>verify</span>→<span>deploy</span></div>
+      <p class="stack mono">Digital twin · GenAI planning · OT/ICS</p>
+      <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+    </article>
+    <article class="sys reveal tilt" data-cat="for">
+      <div class="sys-top"><span class="cat mono">DIGITAL FORENSICS</span><span class="state dev" data-en="In development" data-ar="قيد التطوير">In development</span></div>
+      <h3>ATHER <span class="ar-name" lang="ar">أثَر</span></h3>
+      <p data-en="An AI-powered digital forensics and evidence intelligence platform that analyzes images, audio and video for signs of manipulation, with a bilingual interface built for investigators." data-ar="منصة أدلة رقمية وذكاء أدلة مدعومة بالذكاء الاصطناعي، تحلّل الصور والصوت والفيديو بحثًا عن علامات التلاعب، بواجهة ثنائية اللغة مصمّمة للمحققين.">An AI-powered digital forensics and evidence intelligence platform that analyzes images, audio and video for signs of manipulation, with a bilingual interface built for investigators.</p>
+      <div class="flow mono"><span>evidence</span>→<span>image · audio · video</span>→<span>findings</span>→<span>report</span></div>
+      <p class="stack mono">Deep learning · Python · runs on-device</p>
+      <a class="link" href="https://github.com/noor-muhannad/ather-site" target="_blank" rel="noopener" data-en="Project site on GitHub →" data-ar="موقع المشروع على GitHub ←">Project site on GitHub →</a>
+    </article>
+    <article class="sys reveal tilt" data-cat="mal">
+      <div class="sys-top"><span class="cat mono">MALWARE ML</span><span class="state live" data-en="Research system" data-ar="نظام بحثي">Research system</span></div>
+      <h3>AegisFM</h3>
+      <p data-en="A multi-stage malware detection and family classification pipeline on BODMAS: classical baselines, a soft-voting ensemble and a custom deep model with feature gating, chunk attention and contrastive learning, all reproducible in Kaggle." data-ar="خط كشف وتصنيف متعدد المراحل لعائلات البرمجيات الخبيثة على BODMAS: نماذج أساسية كلاسيكية، ومجموعة تصويت، ونموذج عميق مخصص ببوابات خصائص وانتباه على المقاطع وتعلّم تبايني، وكله قابل لإعادة الإنتاج على Kaggle.">A multi-stage malware detection and family classification pipeline on BODMAS: classical baselines, a soft-voting ensemble and a custom deep model with feature gating, chunk attention and contrastive learning, all reproducible in Kaggle.</p>
+      <div class="flow mono"><span>PE features</span>→<span>detect</span>→<span>classify family</span>→<span>audit</span></div>
+      <p class="stack mono">PyTorch · LightGBM · Kaggle</p>
+      <span class="private" data-en="Notebook on request" data-ar="الدفتر عند الطلب">Notebook on request</span>
+    </article>
+  </div>
+
+  <div class="groups">
+    <h3 class="group-title" data-en="More security systems" data-ar="أنظمة أمنية أخرى">More security systems</h3>
+    <div class="mini-grid">
+      <article class="mini reveal" data-cat="net">
+        <div class="sys-top"><span class="state live" data-en="Merged into GuardSuite XDR" data-ar="مدمج في GuardSuite XDR">Merged into GuardSuite XDR</span></div>
+        <h4>Host intrusion detection (HIDS)</h4>
+        <p data-en="AI host defense for Windows and Linux: file integrity, logs and processes, YARA and Sigma rules, and a responder that asks before acting. Now merged into GuardSuite XDR." data-ar="حماية ذكية للأجهزة على Windows وLinux: سلامة الملفات والسجلات والعمليات، وقواعد YARA وSigma، ومستجيب يستأذن قبل التنفيذ. اندمج الآن في GuardSuite XDR.">AI host defense for Windows and Linux: file integrity, logs and processes, YARA and Sigma rules, and a responder that asks before acting. Now merged into GuardSuite XDR.</p>
+        <p class="stack mono">Python · YARA · Sigma · local SLM</p>
+        <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+      </article>
+      <article class="mini reveal" data-cat="net">
+        <div class="sys-top"><span class="state proj" data-en="Project" data-ar="مشروع">Project</span></div>
+        <h4>LOLBins AI Detector</h4>
+        <p data-en="Unsupervised detection of attackers abusing trusted Windows tools such as PowerShell, Certutil, Mshta, WMIC, Bitsadmin and Schtasks." data-ar="كشف غير مُشرف لإساءة استخدام أدوات Windows الموثوقة مثل PowerShell وCertutil وMshta وWMIC وBitsadmin وSchtasks.">Unsupervised detection of attackers abusing trusted Windows tools such as PowerShell, Certutil, Mshta, WMIC, Bitsadmin and Schtasks.</p>
+        <p class="stack mono">Python · Sysmon · Wazuh SIEM</p>
+        <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+      </article>
+      <article class="mini reveal" data-cat="net">
+        <div class="sys-top"><span class="state dev" data-en="In development" data-ar="قيد التطوير">In development</span></div>
+        <h4>TAIF <span class="ar-name" lang="ar">طَيف</span></h4>
+        <p data-en="Passive radio-spectrum monitoring that detects drones and GPS jamming or spoofing, with a complementary GPS-free navigation module." data-ar="مراقبة سلبية للطيف الراديوي تكشف الطائرات المسيّرة والتشويش على GPS أو انتحاله، مع وحدة ملاحة مكمّلة لا تعتمد على GPS.">Passive radio-spectrum monitoring that detects drones and GPS jamming or spoofing, with a complementary GPS-free navigation module.</p>
+        <p class="stack mono">SDR · signal processing · Python</p>
+        <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+      </article>
+      <article class="mini reveal" data-cat="mal">
+        <div class="sys-top"><span class="state plan" data-en="Planned" data-ar="مُخطط له">Planned</span></div>
+        <h4>PHOENIX-Crypt</h4>
+        <p data-en="A secure file-encryption app with a hybrid post-quantum design and its own .phx file format, for Apple Silicon Macs." data-ar="تطبيق تشفير ملفات آمن بتصميم هجين مقاوم للحوسبة الكمومية وصيغة ملفات خاصة ‎.phx‎، لأجهزة Mac بمعالجات Apple Silicon.">A secure file-encryption app with a hybrid post-quantum design and its own .phx file format, for Apple Silicon Macs.</p>
+        <p class="stack mono">Post-quantum crypto · macOS</p>
+        
+      </article>
+      <article class="mini reveal" data-cat="mal">
+        <div class="sys-top"><span class="state live" data-en="Built" data-ar="مُنجز">Built</span></div>
+        <h4>StegoCrypt Suite</h4>
+        <p data-en="AES-256 encryption plus image steganography, with explainable steganalysis and forensic reports." data-ar="تشفير AES-256 مع إخفاء في الصور، وكشف إخفاء قابل للتفسير وتقارير جنائية.">AES-256 encryption plus image steganography, with explainable steganalysis and forensic reports.</p>
+        <p class="stack mono">Python · AES-256-CBC · LSB</p>
+        <a class="link" href="StegoCrypt_Technical_Report.pdf" target="_blank" rel="noopener" data-en="Technical report →" data-ar="التقرير الفني ←">Technical report →</a>
+      </article>
+      <article class="mini reveal" data-cat="mal">
+        <div class="sys-top"><span class="state live" data-en="Built" data-ar="مُنجز">Built</span></div>
+        <h4>Static File Analyzer</h4>
+        <p data-en="Inspects suspicious files without running them: hashes, entropy, rules, PE imports and sections, with explainable risk scores." data-ar="يفحص الملفات المشبوهة دون تشغيلها: البصمات والعشوائية والقواعد وبنية PE، مع درجات خطورة قابلة للتفسير.">Inspects suspicious files without running them: hashes, entropy, rules, PE imports and sections, with explainable risk scores.</p>
+        <p class="stack mono">Python · PE analysis</p>
+        <a class="link" href="Static_File_Analyzer_Professional_Report.pdf" target="_blank" rel="noopener" data-en="Technical report →" data-ar="التقرير الفني ←">Technical report →</a>
+      </article>
+    </div>
+    <h3 class="group-title" data-en="Applied AI research" data-ar="أبحاث ذكاء اصطناعي تطبيقية">Applied AI research</h3>
+    <div class="mini-grid">
+      <article class="mini reveal" data-cat="res">
+        <div class="sys-top"><span class="state dev" data-en="Paper in preparation" data-ar="بحث قيد الإعداد">Paper in preparation</span></div>
+        <h4>Concealed weapon detection in thermal video</h4>
+        <p data-en="CNN vs. Transformer (YOLO11 vs RT-DETR) on thermal video, with a thermal enhancement pipeline and automated thermal-aware labeling. Built on thermal videos from a colleague&#x27;s master&#x27;s thesis, credited with his agreement; dataset published openly under CC BY 4.0." data-ar="مقارنة بين CNN وTransformer (YOLO11 مقابل RT-DETR) على الفيديو الحراري، مع خط تحسين حراري ووسم آلي يراعي الخصائص الحرارية. مبني على فيديوهات حرارية من رسالة ماجستير لزميل وبموافقته، والبيانات منشورة مفتوحة بترخيص CC BY 4.0.">CNN vs. Transformer (YOLO11 vs RT-DETR) on thermal video, with a thermal enhancement pipeline and automated thermal-aware labeling. Built on thermal videos from a colleague&#x27;s master&#x27;s thesis, credited with his agreement; dataset published openly under CC BY 4.0.</p>
+        <p class="stack mono">YOLO11 · RT-DETR · GroundingDINO · SAM2</p>
+        <a class="link" href="https://www.kaggle.com/datasets/noormuhannad/thermal-concealed-weapon-detection-dataset" target="_blank" rel="noopener" data-en="Dataset on Kaggle →" data-ar="البيانات على Kaggle ←">Dataset on Kaggle →</a>
+      </article>
+      <article class="mini reveal" data-cat="res">
+        <div class="sys-top"><span class="state dev" data-en="In development" data-ar="قيد التطوير">In development</span></div>
+        <h4>Multimodal gunshot early warning</h4>
+        <p data-en="Audio tells gunshots apart from fireworks and similar sounds, and video, when available, strengthens the alert. Built to cut false alarms and keep working when cameras are blocked or dark." data-ar="الصوت يميّز إطلاق النار عن الألعاب النارية والأصوات المشابهة، والفيديو عند توفره يعزّز التنبيه. مصمَّم لتقليل الإنذارات الكاذبة والعمل حين تُحجب الكاميرا أو يكون المكان مظلمًا.">Audio tells gunshots apart from fireworks and similar sounds, and video, when available, strengthens the alert. Built to cut false alarms and keep working when cameras are blocked or dark.</p>
+        <p class="stack mono">Audio + video deep learning</p>
+        <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+      </article>
+      <article class="mini reveal" data-cat="res">
+        <div class="sys-top"><span class="state dev" data-en="Research in progress" data-ar="بحث قيد العمل">Research in progress</span></div>
+        <h4>Shaheen · explosive remnants risk maps <span class="ar-name" lang="ar">شاهين</span></h4>
+        <p data-en="AI probability maps for explosive remnants of war that help prioritize which areas to survey first, with a demo prototype." data-ar="خرائط احتمالية بالذكاء الاصطناعي لمخلفات الحرب تساعد في تحديد أولوية المناطق التي تُمسح أولًا، مع نموذج عرض أولي.">AI probability maps for explosive remnants of war that help prioritize which areas to survey first, with a demo prototype.</p>
+        <p class="stack mono">Geospatial ML · risk mapping</p>
+        <a class="link" href="https://github.com/noor-muhannad/shaheen-maps" target="_blank" rel="noopener" data-en="Prototype on GitHub →" data-ar="النموذج على GitHub ←">Prototype on GitHub →</a>
+      </article>
+      <article class="mini reveal" data-cat="res">
+        <div class="sys-top"><span class="state proj" data-en="Project" data-ar="مشروع">Project</span></div>
+        <h4>Arabic semantic question retrieval</h4>
+        <p data-en="A lightweight Arabic question-to-question search on NSURL-2019 that runs on 2 to 4 GB of RAM: BM25 with MiniLM and FAISS, fused by RRF, served with ONNX INT8 and FastAPI, compared against the older pipeline." data-ar="بحث خفيف عن الأسئلة العربية المتشابهة على NSURL-2019 يعمل بذاكرة 2 إلى 4 غيغابايت: BM25 مع MiniLM وFAISS مدموجة بـ RRF، ومقدَّمة عبر ONNX INT8 وFastAPI، مع مقارنة بالمعمارية القديمة.">A lightweight Arabic question-to-question search on NSURL-2019 that runs on 2 to 4 GB of RAM: BM25 with MiniLM and FAISS, fused by RRF, served with ONNX INT8 and FastAPI, compared against the older pipeline.</p>
+        <p class="stack mono">BM25 · MiniLM · FAISS · ONNX · FastAPI</p>
+        <span class="private" data-en="Notebook on request" data-ar="الدفتر عند الطلب">Notebook on request</span>
+      </article>
+      <article class="mini reveal" data-cat="res">
+        <div class="sys-top"><span class="state proj" data-en="Project" data-ar="مشروع">Project</span></div>
+        <h4>NIDS forecasting benchmark</h4>
+        <p data-en="About 100 forecasting algorithms compared on network intrusion data from CICFlowMeter and Zeek at 10k, 50k and 100k rows, with run time as a metric." data-ar="مقارنة نحو 100 خوارزمية توقّع على بيانات تسلل شبكي من CICFlowMeter وZeek بأحجام 10 و50 و100 ألف صف، مع الزمن كأحد المقاييس.">About 100 forecasting algorithms compared on network intrusion data from CICFlowMeter and Zeek at 10k, 50k and 100k rows, with run time as a metric.</p>
+        <p class="stack mono">Kaggle · CICFlowMeter · Zeek</p>
+        <span class="private" data-en="Notebook on request" data-ar="الدفتر عند الطلب">Notebook on request</span>
+      </article>
+      <article class="mini reveal" data-cat="res">
+        <div class="sys-top"><span class="state live" data-en="Built" data-ar="مُنجز">Built</span></div>
+        <h4>NIDS anomaly benchmark</h4>
+        <p data-en="Density and anomaly models tested as network intrusion detectors." data-ar="اختبار نماذج الكثافة والشذوذ ككواشف للتسلل الشبكي.">Density and anomaly models tested as network intrusion detectors.</p>
+        <p class="stack mono">Python · CIC-IDS2017</p>
+        <a class="link" href="https://github.com/noor-muhannad/nids-anomaly-benchmark" target="_blank" rel="noopener" data-en="Code on GitHub →" data-ar="الشيفرة على GitHub ←">Code on GitHub →</a>
+      </article>
+      <article class="mini reveal" data-cat="res">
+        <div class="sys-top"><span class="state live" data-en="Built" data-ar="مُنجز">Built</span></div>
+        <h4>Clustering benchmark</h4>
+        <p data-en="A large comparison of clustering algorithms." data-ar="مقارنة واسعة لخوارزميات التجميع.">A large comparison of clustering algorithms.</p>
+        <p class="stack mono">Python · ClustBench</p>
+        <a class="link" href="https://github.com/noor-muhannad/clustering-benchmark" target="_blank" rel="noopener" data-en="Code on GitHub →" data-ar="الشيفرة على GitHub ←">Code on GitHub →</a>
+      </article>
+    </div>
+    <h3 class="group-title" data-en="Apps and platforms" data-ar="تطبيقات ومنصات">Apps and platforms</h3>
+    <div class="mini-grid">
+      <article class="mini reveal" data-cat="app">
+        <div class="sys-top"><span class="state proj" data-en="Project" data-ar="مشروع">Project</span></div>
+        <h4>Bahith <span class="ar-name" lang="ar">باحث</span></h4>
+        <p data-en="Type a research title and AI writes a complete, sourced and designed research paper, using live web search." data-ar="اكتب عنوان بحث، ويكتب الذكاء الاصطناعي بحثًا كاملًا موثّق المصادر ومصمَّمًا، باستخدام البحث المباشر في الويب.">Type a research title and AI writes a complete, sourced and designed research paper, using live web search.</p>
+        <p class="stack mono">Node.js · Claude API · web search</p>
+        <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+      </article>
+      <article class="mini reveal" data-cat="app">
+        <div class="sys-top"><span class="state dev" data-en="In development" data-ar="قيد التطوير">In development</span></div>
+        <h4>PDCA coding-agent orchestrator</h4>
+        <p data-en="An orchestrator that hands tasks to AI coding agents in a Plan-Do-Check-Act loop, with a dashboard where each user brings their own API keys." data-ar="منسّق يوزّع المهام على وكلاء البرمجة بالذكاء الاصطناعي ضمن دورة خطط-نفّذ-افحص-حسّن، مع لوحة يضع فيها كل مستخدم مفاتيح API الخاصة به.">An orchestrator that hands tasks to AI coding agents in a Plan-Do-Check-Act loop, with a dashboard where each user brings their own API keys.</p>
+        <p class="stack mono">Python · multi-agent · dashboard</p>
+        <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+      </article>
+      <article class="mini reveal" data-cat="app">
+        <div class="sys-top"><span class="state dev" data-en="In development" data-ar="قيد التطوير">In development</span></div>
+        <h4>Second Brain <span class="ar-name" lang="ar">العقل الثاني</span></h4>
+        <p data-en="A personal AI to think out loud with, by voice and text, in formal Arabic. Being built as a product for a competition." data-ar="ذكاء اصطناعي شخصي للتفكير والنقاش بالصوت والنص، بالعربية الفصحى. يُبنى كمنتج لمسابقة.">A personal AI to think out loud with, by voice and text, in formal Arabic. Being built as a product for a competition.</p>
+        <p class="stack mono">Voice + text AI</p>
+        <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+      </article>
+      <article class="mini reveal" data-cat="app">
+        <div class="sys-top"><span class="state dev" data-en="Prototype" data-ar="نموذج أولي">Prototype</span></div>
+        <h4>Hajj pilgrim app</h4>
+        <p data-en="Offline-first app linking the Hajj organizer, pilgrims and guides: a big “I&#x27;m lost” button that sends name and location, a medical emergency button, and a simple map for elderly pilgrims." data-ar="تطبيق يعمل دون إنترنت يربط متعهد الحج بالحجاج والمرشدين والمرشدات: زر كبير «تهت» يرسل الاسم والموقع، وزر طوارئ طبية، وخريطة بسيطة لكبار السن.">Offline-first app linking the Hajj organizer, pilgrims and guides: a big “I&#x27;m lost” button that sends name and location, a medical emergency button, and a simple map for elderly pilgrims.</p>
+        <p class="stack mono">Mobile · offline-first · GPS</p>
+        <span class="private" data-en="Code private · demo on request" data-ar="الشيفرة خاصة · العرض عند الطلب">Code private · demo on request</span>
+      </article>
+      <article class="mini reveal" data-cat="app">
+        <div class="sys-top"><span class="state live" data-en="Live · client project" data-ar="يعمل · مشروع لعميل">Live · client project</span></div>
+        <h4>Amo Mousa learning platform <span class="ar-name" lang="ar">عمو موسى</span></h4>
+        <p data-en="Interface and visual design for an academic explanations platform for a teacher&#x27;s sixth-preparatory students. My role covered the look and the brand." data-ar="تصميم الواجهة والهوية البصرية لمنصة شروحات أكاديمية لطلبة السادس الإعدادي لأحد المدرّسين. دوري شمل الشكل والهوية.">Interface and visual design for an academic explanations platform for a teacher&#x27;s sixth-preparatory students. My role covered the look and the brand.</p>
+        <p class="stack mono">Next.js · ASP.NET · UI design</p>
+        
+      </article>
+      <article class="mini reveal" data-cat="app">
+        <div class="sys-top"><span class="state live" data-en="Public" data-ar="منشور">Public</span></div>
+        <h4>Teaching material</h4>
+        <p data-en="A free entrepreneurship basics course for students and a step-by-step digital forensics lecture deck." data-ar="دورة مجانية لأساسيات ريادة الأعمال للطلبة، وعرض محاضرات للأدلة الرقمية خطوة بخطوة.">A free entrepreneurship basics course for students and a step-by-step digital forensics lecture deck.</p>
+        <p class="stack mono">HTML · GitHub Pages</p>
+        <a class="link" href="https://github.com/noor-muhannad/noor-entrepreneurship-course" target="_blank" rel="noopener" data-en="Course on GitHub →" data-ar="الدورة على GitHub ←">Course on GitHub →</a>
+      </article>
+    </div>
+    <div class="earlier reveal">
+      <b data-en="Earlier tools and labs" data-ar="أدوات ومختبرات سابقة">Earlier tools and labs</b>
+      <span data-en="SOC alert prioritization, threat assessment, response recommendation and report generation engines · deepfake image analyzer · steganography toolkit · IPv6 scanning lab · multimedia security labs" data-ar="محركات ترتيب تنبيهات SOC وتقييم التهديد واقتراح الاستجابة وتوليد التقارير · محلل صور التزييف العميق · أدوات الإخفاء · مختبر فحص IPv6 · مختبرات أمن الوسائط">SOC alert prioritization, threat assessment, response recommendation and report generation engines · deepfake image analyzer · steganography toolkit · IPv6 scanning lab · multimedia security labs</span>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section class="wrap block" id="journey">
+  <div class="head">
+    <p class="kicker" data-en="Journey" data-ar="المسيرة">Journey</p>
+    <h2 data-en="Research, recognition and community." data-ar="بحث، وتقدير، ومجتمع.">Research, recognition and community.</h2>
+  </div>
+  <div class="journey">
+    <ol class="timeline">
+      <li class="reveal"><time>2023–2024</time><b data-en="Google Developer Student Clubs" data-ar="مجتمعات Google للطلبة المطورين">Google Developer Student Clubs</b><span data-en="Core team member" data-ar="عضو الفريق الأساسي">Core team member</span></li>
+      <li class="reveal"><time>2025</time><b data-en="AI security research path" data-ar="مسار البحث في أمن الذكاء الاصطناعي">AI security research path</b><span data-en="Focused on malware and ransomware detection" data-ar="التركيز على كشف البرمجيات الخبيثة والفدية">Focused on malware and ransomware detection</span></li>
+      <li class="reveal"><time data-en="June 2026" data-ar="حزيران 2026">June 2026</time><b data-en="B.Sc. in Cybersecurity" data-ar="بكالوريوس الأمن السيبراني">B.Sc. in Cybersecurity</b><span data-en="University of Babylon, College of Information Technology" data-ar="جامعة بابل، كلية تكنولوجيا المعلومات">University of Babylon, College of Information Technology</span></li>
+      <li class="reveal"><time data-en="July 2026" data-ar="تموز 2026">July 2026</time><b data-en="First IEEE publication" data-ar="أول نشر في IEEE">First IEEE publication</b><span>FiCloud 2026 · Granada</span></li>
+      <li class="reveal"><time>2026</time><b data-en="IEEE Member · TPC reviewer" data-ar="عضو IEEE · محكّمة علمية">IEEE Member · TPC reviewer</b><span data-en="Peer review for technical program committees" data-ar="تحكيم علمي في لجان البرامج التقنية">Peer review for technical program committees</span></li>
+      <li class="reveal"><time>2026</time><b data-en="IEEE ambassador, Iraq" data-ar="سفيرة IEEE في العراق">IEEE ambassador, Iraq</b><span data-en="Region 8 Entrepreneurship Week 2026 · Women in Engineering" data-ar="أسبوع ريادة الأعمال للإقليم 8 لعام 2026 · المرأة في الهندسة">Region 8 Entrepreneurship Week 2026 · Women in Engineering</span></li>
+      <li class="reveal"><time>2026</time><b data-en="Dubai and Paris" data-ar="دبي وباريس">Dubai and Paris</b><span data-en="ICSPIS 2026 presented · MDOA 2026 accepted" data-ar="تقديم في ICSPIS 2026 · قبول في MDOA 2026">ICSPIS 2026 presented · MDOA 2026 accepted</span></li>
+    </ol>
+    <div class="creds">
+      <h3 data-en="Credentials" data-ar="الشهادات والعضويات">Credentials</h3>
+      <a class="cred" href="IEEE-Membership-2026.pdf" target="_blank" rel="noopener"><b>IEEE</b><span data-en="Member, Iraq Section · view card" data-ar="عضو، فرع العراق · عرض البطاقة">Member, Iraq Section · view card</span></a>
+      <div class="cred"><b>TPC</b><span data-en="Technical Program Committee reviewer" data-ar="محكّمة في لجنة البرنامج التقني">Technical Program Committee reviewer</span></div>
+      <div class="cred"><b>CS50</b><span>HarvardX · Introduction to Cybersecurity</span></div>
+      <div class="cred"><b>Cisco</b><span>Networking Academy · Introduction to Cybersecurity</span></div>
+      <div class="cred"><b data-en="Edraak" data-ar="إدراك">Edraak</b><span data-en="Cybersecurity specialization" data-ar="تخصص الأمن السيبراني">Cybersecurity specialization</span></div>
+      <div class="cred"><b data-en="Syndicate" data-ar="النقابة">Syndicate</b><span data-en="Iraqi Programmers Syndicate member" data-ar="عضو نقابة المبرمجين العراقيين">Iraqi Programmers Syndicate member</span></div>
+      <h3 class="mt" data-en="Teaching" data-ar="التعليم">Teaching</h3>
+      <a class="cred" href="https://github.com/noor-muhannad/noor-entrepreneurship-course" target="_blank" rel="noopener"><b data-en="Course" data-ar="دورة">Course</b><span data-en="Free entrepreneurship basics course for students" data-ar="دورة مجانية لأساسيات ريادة الأعمال للطلبة">Free entrepreneurship basics course for students</span></a>
+      <a class="cred" href="https://github.com/noor-muhannad/digital-forensics-step-by-step" target="_blank" rel="noopener"><b data-en="Deck" data-ar="عرض">Deck</b><span data-en="Digital forensics, step by step" data-ar="الأدلة الرقمية خطوة بخطوة">Digital forensics, step by step</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="wrap block" id="contact">
+  <div class="contact">
+    <div>
+      <p class="kicker" data-en="Contact" data-ar="التواصل">Contact</p>
+      <h2 data-en="Let's build safer systems together." data-ar="لنبنِ معًا أنظمة أكثر أمانًا.">Let's build safer systems together.</h2>
+      <p class="sub" data-en="For research collaboration, reviewing, talks and cybersecurity roles." data-ar="للتعاون البحثي والتحكيم والمحاضرات ووظائف الأمن السيبراني.">For research collaboration, reviewing, talks and cybersecurity roles.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:NoorMuhannad.sec@student.uobabylon.edu.iq" data-en="Email me" data-ar="راسلني">Email me</a>
+        <a class="btn ghost" href="Noor_Muhannad_Ahmed_CV_English.pdf" download data-en="CV · English" data-ar="السيرة · إنجليزي">CV · English</a>
+        <a class="btn ghost" href="Noor_Muhannad_Ahmed_CV_Arabic.pdf" download data-en="CV · Arabic" data-ar="السيرة · عربي">CV · Arabic</a>
+      </div>
+    </div>
+    <ul class="links">
+      <li><a href="mailto:NoorMuhannad.sec@student.uobabylon.edu.iq"><span class="mono">@</span><div><small data-en="University email" data-ar="البريد الجامعي">University email</small><b>NoorMuhannad.sec@student.uobabylon.edu.iq</b></div></a></li>
+      <li><a href="https://github.com/noor-muhannad" target="_blank" rel="noopener"><span class="mono">{ }</span><div><small>GitHub</small><b>@noor-muhannad</b></div></a></li>
+      <li><a href="https://orcid.org/0009-0005-8126-2452" target="_blank" rel="noopener"><span class="mono">iD</span><div><small>ORCID</small><b>0009-0005-8126-2452</b></div></a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <img class="logo-on-dark" src="logo-light.png" alt="NOOR">
+  <img class="logo-on-light" src="logo-dark.png" alt="NOOR">
+  <span data-en="© 2026 Noor Muhannad Ahmed · Babylon, Iraq" data-ar="© 2026 نور مهند أحمد · بابل، العراق">© 2026 Noor Muhannad Ahmed · Babylon, Iraq</span>
+  <span class="muted" data-en="Updated December 2026" data-ar="آخر تحديث: كانون الأول 2026">Updated December 2026</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
