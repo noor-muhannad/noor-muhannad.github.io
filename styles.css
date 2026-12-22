@@ -295,3 +295,4 @@ html[dir=rtl] a.cred:hover{transform:translateX(-4px)}
   .brand .logo{height:28px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+.paper .link+.link{margin-top:0;padding-top:8px}
