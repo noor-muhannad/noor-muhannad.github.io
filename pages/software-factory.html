@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصنع البرمجيات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and exact: one idea per sheet
+   IDEA a set of engineering drawing sheets for a factory: blueprint ground, drawing border, title block on every sheet
+   PICTURE the production line drawn in line-art; live simulator, diagrams and labs drawn the same way
+   COLOUR blueprint blue ground with pale line ink, one signal red-orange for action, green for pass; day = drafting white with blue ink
+   TYPE Alexandria for titles, IBM Plex Sans Arabic for text, IBM Plex Mono for code and labels
+   LAYOUT 1280x720 sheets scaled to fit; title top, one picture or tool per sheet; controls bar at the bottom */
+:root{--bg:#0B2A4A;--bg2:#0F3459;--grid:rgba(160,205,255,.06);--grid2:rgba(160,205,255,.11);--ink:#EAF4FF;--ink2:#BCD6F0;--muted:#88ABCB;--line:rgba(188,214,240,.22);--line2:rgba(188,214,240,.5);--fill:rgba(188,214,240,.06);--fill2:rgba(188,214,240,.12);--acc:#FF5A36;--acc-ink:#FF8B6E;--cy:#7CC7FF;--ok:#3DDC97;--bad:#FF6B81;--letter:#061A30;--uibg:rgba(6,26,48,.9);--disp:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;--sans:"IBM Plex Sans Arabic","Alexandria",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.22,.7,.2,1)}
+:root[data-theme=light]{--bg:#F6F9FC;--bg2:#E9F0F7;--grid:rgba(11,42,74,.045);--grid2:rgba(11,42,74,.085);--ink:#0B2A4A;--ink2:#25486E;--muted:#5A7896;--line:rgba(11,42,74,.17);--line2:rgba(11,42,74,.42);--fill:rgba(11,42,74,.035);--fill2:rgba(11,42,74,.075);--acc:#E0401F;--acc-ink:#C2361A;--cy:#1E6FB5;--ok:#0E7E57;--bad:#D23150;--letter:#D5E1EC;--uibg:rgba(246,249,252,.92)}
+.cb,.term{--ink:#EAF4FF;--ink2:#BCD6F0;--muted:#88ABCB;--line:rgba(188,214,240,.2);--acc-ink:#FF8B6E;--ok:#3DDC97;--bad:#FF6B81;--cy:#7CC7FF;color:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--letter);color:var(--ink);font:20px/1.65 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;transition:background .3s}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc-ink);outline-offset:3px;border-radius:6px}
+code,pre,.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+code.i{font-size:.84em;padding:.05em .35em;border-radius:5px;background:var(--fill2);border:1px solid var(--line)}
+a{color:var(--cy)}
+
+/* stage */
+#prog{position:fixed;top:0;inset-inline-start:0;height:3px;width:100%;background:var(--acc);transform-origin:var(--po,100%) 50%;transform:scaleX(0);transition:transform .4s var(--ease);z-index:30}
+[dir=ltr] #prog{--po:0%}
+#vp{position:fixed;inset:0 0 64px 0}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--s,1));border-radius:6px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+:fullscreen #stage{border-radius:0}
+.slide{position:absolute;inset:0;padding:62px 82px 96px;background-color:var(--bg);background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;color:var(--ink);opacity:0;visibility:hidden;transform:translateX(var(--in,-30px));transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s linear .35s;display:flex;flex-direction:column}
+[dir=ltr] .slide{--in:30px}
+.slide.past{transform:translateX(calc(var(--in,-30px) * -1))}
+.slide.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.slide::before{content:"";position:absolute;inset:18px;border:1.5px solid var(--line2);pointer-events:none}
+.slide::after{content:"";position:absolute;inset:24px;border:1px solid var(--line);pointer-events:none}
+.tb{position:absolute;bottom:18px;inset-inline-end:18px;display:grid;grid-template-columns:auto auto auto;border-top:1.5px solid var(--line2);border-inline-start:1.5px solid var(--line2);background:var(--bg);font:500 13px var(--mono);color:var(--muted);z-index:2}
+.tb span{padding:7px 14px;border-inline-end:1px solid var(--line);white-space:nowrap}
+.tb span:last-child{border:0;color:var(--ink)}
+.tb .sec{font-family:var(--sans);font-size:13.5px;color:var(--ink2)}
+
+/* type */
+.h{font:700 44px/1.3 var(--disp);letter-spacing:-.01em;text-wrap:balance}
+.lede{font-size:21px;line-height:1.75;color:var(--ink2);max-width:58ch}
+.small{font-size:15px;color:var(--muted)}
+.top{margin-bottom:26px;display:grid;gap:8px}
+.grow{flex:1;min-height:0}
+.box{border:1.5px solid var(--line2);background:var(--fill);border-radius:4px}
+.btn{min-height:42px;padding:8px 18px;border:1.5px solid var(--line2);background:var(--fill);border-radius:4px;font:600 16px var(--sans)}
+.btn:hover{background:var(--fill2)}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* code */
+.cb{border-radius:4px;overflow:hidden;background:#061A30;border:1.5px solid rgba(188,214,240,.25)}
+.cb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 14px;border-bottom:1px solid rgba(188,214,240,.18);direction:ltr}
+.cb-bar span{font:500 13px var(--mono);color:#88ABCB}
+.cp{font:500 13px var(--sans);padding:3px 12px;border:1px solid rgba(188,214,240,.35);background:transparent;border-radius:3px;color:#EAF4FF}
+.cp.ok{color:#3DDC97;border-color:#3DDC97}
+.cb pre{margin:0;padding:12px 16px;overflow:auto;font-size:14.5px;line-height:1.65;color:#EAF4FF;text-align:left;max-height:var(--mh,none)}
+.cb .c{color:#7E9DBD;font-style:italic}.cb .s{color:#FFB199}
+
+/* 1 title */
+.s1{justify-content:center}
+.s1 .wrap{display:grid;grid-template-columns:1fr 540px;gap:40px;align-items:center}
+.s1 h1{font:800 92px/1.1 var(--disp);letter-spacing:-.02em}
+.s1 .sub{margin-top:22px;font-size:27px;line-height:1.6;color:var(--ink2);max-width:24ch}
+.s1 .meta{margin-top:34px;display:flex;gap:28px;font-size:16px;color:var(--muted)}
+.s1 .meta b{display:block;color:var(--ink);font:500 17px var(--mono)}
+.art{width:100%;height:auto;overflow:visible}
+.art .l{fill:none;stroke:var(--ink2);stroke-width:1.6}
+.art .l2{fill:var(--fill2);stroke:var(--ink2);stroke-width:1.6}
+.art .a{fill:none;stroke:var(--acc);stroke-width:2.4}
+.art .ok{fill:none;stroke:var(--ok);stroke-width:2.2}
+.art .d{stroke:var(--muted);stroke-width:1;fill:none}
+.art .tx{fill:var(--muted);font:500 12.5px var(--mono)}
+.art .tx2{fill:var(--ink);font:600 13px var(--mono)}
+[dir=ltr] .flip{transform:scaleX(-1);transform-box:view-box;transform-origin:center}
+
+/* 2 problem */
+.two{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:44px;align-items:center;flex:1}
+.chart,.art,#simsvg,#wtsvg,#radar{direction:ltr}
+[dir=rtl] .chart .lb2{direction:rtl;text-anchor:start}
+.chart .ax{stroke:var(--line2);stroke-width:1.4}
+.chart .gl{stroke:var(--line);stroke-dasharray:3 5}
+.chart .out{fill:none;stroke:var(--acc);stroke-width:3.2}
+.chart .rev{fill:none;stroke:var(--ok);stroke-width:3.2}
+.chart .gap{fill:url(#hatch)}
+.chart text{font:500 13.5px var(--mono);fill:var(--muted)}
+.chart .lb{font:600 16px var(--sans);fill:var(--ink)}
+.chart .lb2{font:600 15px var(--sans)}
+.facts{display:grid;gap:18px;margin-top:26px}
+.facts div{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:start}
+.facts b{font:700 30px/1.1 var(--disp);color:var(--acc-ink)}
+.facts span{font-size:18.5px;color:var(--ink2);line-height:1.6}
+
+/* 3 harness */
+.stages{display:grid;grid-template-columns:1fr 46px 1fr 46px 1fr;align-items:stretch;margin-top:8px}
+.stg{padding:24px 24px 22px;display:grid;gap:10px;align-content:start;position:relative}
+.stg .n{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--acc);display:grid;place-items:center;font:600 17px var(--mono);color:var(--acc-ink)}
+.stg h3{font:700 25px/1.3 var(--disp)}
+.stg p{font-size:18px;color:var(--ink2);line-height:1.6}
+.stg .tools{font:500 14.5px var(--mono);color:var(--cy);direction:ltr;text-align:start}
+.arr{display:grid;place-items:center}
+.arr svg{width:40px;height:20px}
+[dir=rtl] .arr svg{transform:scaleX(-1)}
+.tomain{margin-top:24px;display:flex;align-items:center;gap:16px;font-size:19px;color:var(--ink2)}
+.tomain i{flex:1;height:1.5px;background:repeating-linear-gradient(90deg,var(--line2) 0 8px,transparent 8px 14px)}
+.tomain b{font:600 16px var(--mono);padding:6px 14px;border:1.5px solid var(--ok);color:var(--ok);border-radius:999px}
+
+/* 4 sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;flex:1;min-height:0}
+.simbox{display:flex;flex-direction:column;gap:12px;min-height:0}
+#simsvg{width:100%;height:310px;display:block;border:1.5px solid var(--line2);background:var(--fill);border-radius:4px}
+#simsvg .gate{cursor:pointer}
+#simsvg .gate:hover .post{stroke-width:5}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rng{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink2);margin-inline-start:auto}
+input[type=range]{accent-color:var(--acc);width:120px}
+.stats{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.q-big{font:700 48px/1 var(--disp)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15.5px;color:var(--ink2)}
+.kv b{font:600 16px var(--mono);color:var(--ink)}
+.verdict{font-size:15px;line-height:1.6;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:9px;border-radius:2px;margin-inline-end:5px;vertical-align:middle}
+
+/* 5 layers map */
+.floors{display:grid;gap:10px;flex:1;align-content:center}
+.fl{display:grid;grid-template-columns:52px 260px 1fr 30px;align-items:center;gap:18px;padding:14px 22px;text-align:start;border:1.5px solid var(--line2);background:var(--fill);border-radius:4px}
+.fl:hover{border-color:var(--acc);background:var(--fill2)}
+.fl .n{font:600 16px var(--mono);color:var(--acc-ink)}
+.fl b{font:700 22px var(--disp)}
+.fl span{font:500 15.5px var(--mono);color:var(--muted);direction:ltr;text-align:start}
+.fl svg{width:22px;height:22px;color:var(--muted)}
+[dir=rtl] .fl svg{transform:scaleX(-1)}
+
+/* layer sheets */
+.lay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;flex:1;min-height:0}
+.tabs{display:grid;gap:8px;align-content:start}
+.tab{text-align:start;padding:12px 16px;border:1.5px solid var(--line);background:transparent;border-radius:4px;font:600 18px var(--disp);display:flex;justify-content:space-between;align-items:center}
+.tab small{font:500 12.5px var(--sans);color:var(--muted)}
+.tab[aria-selected=true]{border-color:var(--acc);background:var(--fill2)}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:24px;align-content:start}
+.tool h3{font:700 34px/1.2 var(--disp)}
+.tool .tag{display:inline-block;margin-top:8px;font-size:14px;color:var(--cy);border:1px solid var(--cy);border-radius:999px;padding:1px 12px}
+.tool p{font-size:18px;line-height:1.7;color:var(--ink2);margin-top:14px}
+.tool dt{margin-top:16px;font:600 15px var(--sans);color:var(--acc-ink)}
+.tool dd{margin:4px 0 0;font-size:17px;line-height:1.65;color:var(--ink2)}
+.tool a{display:inline-block;margin-top:14px;font:500 14px var(--mono)}
+
+/* journey */
+.route{display:grid;grid-template-columns:repeat(8,1fr);margin-bottom:22px}
+.stop{position:relative;display:grid;justify-items:center;gap:6px;background:none;border:0;padding:0}
+.stop::before{content:"";position:absolute;top:19px;inset-inline-end:50%;width:100%;height:2px;background:var(--line2)}
+.stop:first-child::before{display:none}
+.stop.done::before,.stop[aria-current=step]::before{background:var(--acc)}
+.stop .dot{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1.5px solid var(--line2);font:600 15px var(--mono)}
+.stop.done .dot{border-color:var(--acc);color:var(--acc-ink)}
+.stop[aria-current=step] .dot{background:var(--acc);border-color:var(--acc);color:#fff}
+.stop span{font-size:15px;color:var(--ink2)}
+.jp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:28px;flex:1;min-height:0}
+.jp h3{font:700 30px/1.3 var(--disp)}
+.jp p{font-size:18.5px;line-height:1.7;color:var(--ink2);margin-top:10px}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.who span{font:500 13.5px var(--mono);padding:2px 11px;border:1px solid var(--line2);border-radius:999px;color:var(--ink2)}
+.warn{margin-top:16px;padding:12px 16px;border-inline-start:3px solid var(--acc);background:var(--fill2);font-size:16.5px;line-height:1.6;color:var(--ink2)}
+.jn{display:flex;gap:10px;margin-top:18px}
+
+/* hooks */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;flex:1;min-height:0}
+.term{background:#061A30;border:1.5px solid rgba(188,214,240,.25);border-radius:4px;display:flex;flex-direction:column;min-height:0}
+.log{flex:1;min-height:0;overflow-y:auto;padding:12px 16px;font:14px/1.7 var(--mono);direction:ltr;text-align:left}
+.log div{white-space:pre-wrap;overflow-wrap:anywhere}
+.log .ag{color:#CFE3F7}.log .hk{color:#7E9DBD}.log .no{color:#FF6B81}.log .ok{color:#3DDC97}
+.tf{display:flex;gap:8px;padding:8px;border-top:1px solid rgba(188,214,240,.18);direction:ltr}
+.tf input{flex:1;min-height:40px;font:15px var(--mono);padding:6px 12px;border:1px solid rgba(188,214,240,.35);background:#0B2440;color:#EAF4FF;border-radius:3px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pre button{font:500 13px var(--mono);direction:ltr;padding:5px 10px;border:1px solid var(--line2);background:var(--fill);border-radius:3px}
+.htabs{display:flex;gap:6px;margin-bottom:8px}
+.htabs button{font:500 14px var(--mono);padding:5px 12px;border:1px solid var(--line);background:transparent;border-radius:3px}
+.htabs button[aria-selected=true]{border-color:var(--acc);background:var(--fill2)}
+.hnote{font-size:15.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+/* worktrees */
+.wt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;flex:1;align-items:center}
+.wt .lede{font-size:19.5px}
+#wtsvg{width:100%;height:auto}
+#wtsvg .bx{fill:var(--fill2);stroke:var(--line2);stroke-width:1.5}
+#wtsvg .bx.a{stroke:var(--acc)}
+#wtsvg .ln{fill:none;stroke:var(--cy);stroke-width:1.8;stroke-dasharray:5 6}
+#wtsvg text{fill:var(--ink);font:600 14px var(--mono)}
+#wtsvg .t2{fill:var(--acc-ink);font:500 12.5px var(--mono)}
+#wtsvg .t3{fill:var(--muted);font:500 13px var(--sans)}
+
+/* generator */
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:8px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:16px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--acc);background:var(--fill2)}
+.opt input{accent-color:var(--acc);width:16px;height:16px}
+.outs{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0;--mh:350px}
+
+/* skills */
+.sk{display:grid;grid-template-columns:400px minmax(0,1fr);gap:30px;flex:1;min-height:0}
+#radar{width:400px;height:262px;display:block}
+#radar .rg{fill:none;stroke:var(--line)}
+#radar .rp{fill:color-mix(in srgb,var(--acc) 22%,transparent);stroke:var(--acc);stroke-width:2.4;stroke-linejoin:round}
+#radar text{fill:var(--ink2);font:500 11.5px var(--mono)}
+.focus{margin-top:6px;font-size:14px;line-height:1.5;color:var(--ink2)}
+.focus b{color:var(--ink)}
+.focus ol{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:5px}
+.rows{display:grid;align-content:start}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 140px 92px;gap:14px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.row label{font:500 15.5px var(--mono);direction:ltr;text-align:start}
+.row input{width:100%}
+.row output{font-size:14.5px;color:var(--acc-ink);text-align:end}
+
+/* roadmap */
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;flex:1;align-content:start}
+.week{padding:18px;display:grid;gap:10px;align-content:start}
+.week .w{font:600 14px var(--mono);color:var(--acc-ink)}
+.week h3{font:700 21px/1.35 var(--disp)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.55;color:var(--ink2);cursor:pointer}
+.chk input{accent-color:var(--ok);width:17px;height:17px;margin-top:5px;flex:none}
+.chk input:checked+span{text-decoration:line-through;color:var(--muted)}
+.pbar{margin-top:18px;height:6px;background:var(--fill2);border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+#progt{margin-top:8px}
+
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px;flex:1;align-content:start}
+.vain{padding:22px}
+.vain h3,.real h3{font:700 22px var(--disp);margin-bottom:12px}
+.vain li{font-size:18px;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--bad);margin-bottom:10px}
+.vain ul{margin:0;padding-inline-start:20px}
+.real{display:grid;gap:0;align-content:start}
+.real div{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.real b{font:600 18px var(--disp);color:var(--ok)}
+.real span{font-size:17px;color:var(--ink2);line-height:1.6}
+
+/* quiz */
+.qz{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:30px;flex:1;min-height:0}
+.qq h3{font:600 26px/1.55 var(--disp);margin-bottom:18px}
+.ch{display:grid;gap:10px}
+.ch button{text-align:start;padding:13px 18px;border:1.5px solid var(--line2);background:var(--fill);border-radius:4px;font-size:18px}
+.ch button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.ch button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.ex{margin-top:14px;font-size:17px;line-height:1.65;color:var(--ink2);padding:12px 16px;border-inline-start:3px solid var(--ok);background:var(--fill2)}
+.qside{display:grid;gap:14px;align-content:start}
+.qdots{display:flex;gap:8px}
+.qdots button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line2);background:transparent;font:600 14px var(--mono)}
+.qdots button.cur{border-color:var(--acc);color:var(--acc-ink)}
+.qdots button.r{background:var(--ok);border-color:var(--ok);color:#fff}
+.qdots button.w{background:var(--bad);border-color:var(--bad);color:#fff}
+.score{font:700 40px var(--disp)}
+
+/* closing */
+.s19{justify-content:center}
+.s19 blockquote{margin:0;font:700 50px/1.45 var(--disp);max-width:21ch;letter-spacing:-.01em}
+.s19 .lede{margin-top:20px}
+.src{margin-top:34px;display:grid;grid-template-columns:repeat(6,auto);justify-content:start;gap:6px 22px;font:500 14.5px var(--mono)}
+.src a{text-decoration:none;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.src a:hover{color:var(--acc-ink);border-color:var(--acc)}
+
+/* UI bar */
+.ui{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:2px;padding:4px;background:var(--uibg);border:1px solid var(--line2);border-radius:8px;backdrop-filter:blur(10px);direction:ltr}
+.ui button{width:40px;height:40px;display:grid;place-items:center;background:transparent;border:0;border-radius:6px;color:var(--ink2)}
+.ui button:hover{background:var(--fill2);color:var(--ink)}
+.ui button:disabled{opacity:.35;cursor:default}
+.ui svg{width:20px;height:20px}
+.ui .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+#cnt{min-width:76px;text-align:center;font:500 14px var(--mono);color:var(--ink)}
+#bLang{font:700 15px var(--disp)}
+:fullscreen .ui{opacity:0;transition:opacity .2s}
+:fullscreen body.show .ui{opacity:1}
+#ov{position:fixed;inset:0;z-index:40;overflow:auto;padding:24px clamp(14px,3vw,40px);background:color-mix(in srgb,var(--letter) 95%,transparent)}
+#ov[hidden]{display:none}
+#ov h2{font:700 20px var(--disp);margin-bottom:16px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.th{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;overflow:hidden;border:1px solid var(--line2);border-radius:4px;background:var(--bg)}
+.th.cur{outline:3px solid var(--acc);outline-offset:2px}
+.th .slide{opacity:1!important;visibility:visible!important;transition:none!important;transform:scale(var(--ts,.2))!important;transform-origin:0 0;left:0;right:auto;width:1280px;height:720px;pointer-events:none}
+.th .num{position:absolute;inset-inline-start:6px;bottom:6px;z-index:3;font:600 12px var(--mono);background:var(--acc);color:#fff;padding:1px 7px;border-radius:3px}
+@media(max-width:640px){.ui button{width:34px;height:36px}#cnt{min-width:60px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:1ms!important;animation:none!important}.slide,.slide.past{transform:none}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<main id="vp" aria-label="عرض مصنع البرمجيات">
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide s1" data-sec="مقدمة|Intro">
+  <div class="wrap">
+    <div>
+      <h1 data-en="The Software Factory">مصنع البرمجيات</h1>
+      <p class="sub" data-en="How to build a system that keeps AI agents' code correct, secure and reviewable.">كيف تبني منظومة تجعل كود الـ AI Agents صحيحاً وآمناً وقابلاً للمراجعة.</p>
+      <div class="meta">
+        <div><span data-en="Concept">المفهوم</span><b>Engineering Harness</b></div>
+        <div><span data-en="For agents like">لوكلاء مثل</span><b>Claude Code · Codex · OpenCode</b></div>
+      </div>
+    </div>
+    <svg class="art" viewBox="0 0 540 400" aria-hidden="true">
+      <g class="flip">
+        <rect class="l2" x="40" y="214" width="460" height="26" rx="13"/>
+        <g class="d">
+          <circle cx="70" cy="252" r="6"/><circle cx="120" cy="252" r="6"/><circle cx="170" cy="252" r="6"/><circle cx="220" cy="252" r="6"/><circle cx="270" cy="252" r="6"/><circle cx="320" cy="252" r="6"/><circle cx="370" cy="252" r="6"/><circle cx="420" cy="252" r="6"/><circle cx="470" cy="252" r="6"/>
+        </g>
+        <path class="a" d="M320 238V140q0-10 10-10h40q10 0 10 10v98"/>
+        <path class="a" d="M220 238V140q0-10 10-10h40q10 0 10 10v98"/>
+        <path class="a" d="M120 238V140q0-10 10-10h40q10 0 10 10v98"/>
+        <g transform="translate(468 150)"><rect class="l2" x="-26" y="-22" width="52" height="40" rx="10"/><rect class="l" x="-17" y="-14" width="34" height="22" rx="5"/><circle cx="-7" cy="-3" r="3" fill="var(--ok)"/><circle cx="7" cy="-3" r="3" fill="var(--ok)"/><path class="l" d="M0-22v-14"/><circle cx="0" cy="-40" r="5" fill="var(--acc)"/></g>
+        <circle class="ok" cx="54" cy="160" r="30"/>
+        <rect x="350" y="206" width="20" height="16" rx="3" fill="var(--ink2)"/>
+        <rect x="250" y="206" width="20" height="16" rx="3" fill="var(--ink2)"/>
+        <rect x="190" y="206" width="20" height="16" rx="3" fill="var(--bad)"/>
+        <path class="d" d="M200 256v40"/><rect x="190" y="300" width="20" height="16" rx="3" fill="var(--bad)" opacity=".6"/>
+        <path class="d" d="M120 76h260M120 70v12M380 70v12"/>
+        <path class="d" d="M40 340h460M40 334v12M500 334v12"/>
+      </g>
+      <text class="tx2" x="54" y="165" text-anchor="middle">main</text>
+      <text class="tx" x="250" y="66" text-anchor="middle">quality gates</text>
+      <text class="tx" x="270" y="366" text-anchor="middle">engineering harness</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="المشكلة|The problem">
+  <div class="two">
+    <div>
+      <h2 class="h" data-en="Agents got faster. Review didn't.">الوكيل صار أسرع. المراجعة لم تتغيّر.</h2>
+      <div class="facts">
+        <div><b>1h</b><span data-en="Claude Code, Codex and OpenCode write in an hour what a team used to write in a week.">Claude Code وCodex وOpenCode تكتب في ساعة ما كان يكتبه فريق في أسبوع.</span></div>
+        <div><b>=</b><span data-en="Human review capacity stayed exactly where it was.">قدرة البشر على المراجعة بقيت كما هي تماماً.</span></div>
+        <div><b>!</b><span data-en="Whatever goes unreviewed turns into bugs, vulnerabilities and technical debt.">كل ما لا يُراجَع يتحوّل إلى أخطاء وثغرات ودَين تقني.</span></div>
+      </div>
+    </div>
+    <div>
+      <svg class="chart" viewBox="0 0 560 380" role="img" aria-label="Code output rises while review capacity stays flat">
+        <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--acc)" stroke-width="2" opacity=".35"/></pattern></defs>
+        <line class="gl" x1="50" x2="540" y1="80" y2="80"/><line class="gl" x1="50" x2="540" y1="170" y2="170"/><line class="gl" x1="50" x2="540" y1="260" y2="260"/>
+        <path class="gap" d="M50 290 C 180 285, 300 200, 540 40 L540 262 L50 270Z"/>
+        <path class="out" d="M50 290 C 180 285, 300 200, 540 40"/>
+        <path class="rev" d="M50 270 L540 262"/>
+        <line class="ax" x1="50" x2="540" y1="330" y2="330"/><line class="ax" x1="50" x2="50" y1="30" y2="330"/>
+        <text x="50" y="354">week 1</text><text x="540" y="354" text-anchor="end">week 12</text>
+        <text class="lb2" x="536" y="30" text-anchor="end" fill="var(--acc-ink)" data-en="Code written by agents">كود يكتبه الوكلاء</text>
+        <text class="lb2" x="536" y="290" text-anchor="end" fill="var(--ok)" data-en="Human review capacity">قدرة المراجعة البشرية</text>
+        <text class="lb" x="400" y="200" text-anchor="middle" data-en="unreviewed gap">فجوة بلا مراجعة</text>
+      </svg>
+      <p class="small" data-en="Illustration, not measured data." style="text-align:center">رسم توضيحي وليس بيانات مقاسة.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="الحل|The answer">
+  <div class="top">
+    <h2 class="h" data-en="The answer: an Engineering Harness">الحل: Engineering Harness</h2>
+    <p class="lede" data-en="A control environment around the agent on every side, like inspection stations in a real factory. Quality comes from the stations, not from trust.">بيئة تحكم تحيط بالوكيل من كل جهة، مثل محطات الفحص في مصنع حقيقي. الجودة تأتي من المحطات، لا من الثقة.</p>
+  </div>
+  <div class="stages">
+    <div class="stg box"><span class="n">1</span><h3 data-en="Before: context">قبل التنفيذ: السياق</h3><p data-en="The agent knows the project, its rules and its task before writing a line.">الوكيل يعرف المشروع وقواعده ومهمته قبل أن يكتب سطراً.</p><span class="tools">CLAUDE.md · Beads · MCP</span></div>
+    <div class="arr"><svg viewBox="0 0 40 20"><path d="M2 10h32M28 4l7 6-7 6" fill="none" stroke="var(--acc)" stroke-width="2"/></svg></div>
+    <div class="stg box"><span class="n">2</span><h3 data-en="During: guardrails">أثناء العمل: الحواجز</h3><p data-en="Hooks block dangerous actions instantly, and each agent works in isolation.">Hooks تمنع الأفعال الخطرة فوراً، وكل وكيل يعمل معزولاً.</p><span class="tools">Hooks · Worktrees</span></div>
+    <div class="arr"><svg viewBox="0 0 40 20"><path d="M2 10h32M28 4l7 6-7 6" fill="none" stroke="var(--acc)" stroke-width="2"/></svg></div>
+    <div class="stg box"><span class="n">3</span><h3 data-en="Before merge: gates">قبل الدمج: البوابات</h3><p data-en="Automated checks nobody can skip, then an independent review.">فحوصات آلية لا يتجاوزها أحد، ثم مراجعة مستقلة.</p><span class="tools">Tests · SAST · Trivy · AI review</span></div>
+  </div>
+  <div class="tomain"><span data-en="Only what passes all three reaches">ما يمر بالثلاث فقط يصل إلى</span><i></i><b>main</b></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="المحاكي|Simulator">
+  <div class="top" style="margin-bottom:16px">
+    <h2 class="h" data-en="Try it: switch gates off and watch main">جرّب: أطفئ البوابات وراقب main</h2>
+    <p class="small" data-en="Click any gate in the drawing to switch it on or off. Rates are illustrative estimates.">اضغط على أي بوابة في الرسم لتشغيلها أو إطفائها. النِّسب تقديرية للتوضيح.</p>
+  </div>
+  <div class="sim">
+    <div class="simbox">
+      <svg id="simsvg" viewBox="0 0 900 330" role="img" aria-label="Production line simulator"></svg>
+      <div class="ctrl">
+        <button class="btn go" id="run" type="button"></button>
+        <button class="btn" id="allon" type="button" data-en="All gates on">كل البوابات</button>
+        <button class="btn" id="alloff" type="button" data-en="No harness">بدون Harness</button>
+        <label class="rng"><span data-en="Agents">الوكلاء</span><input type="range" id="agents" min="1" max="5" value="3"><b class="mono" id="agv">3</b></label>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="box stats" aria-live="polite">
+      <span class="small" data-en="Quality reaching main">جودة ما يصل إلى main</span>
+      <div class="q-big" id="q">—</div>
+      <div class="kv"><span data-en="Merged">دُمج</span><b id="sM">0</b><span data-en="Stopped at gates">أوقفته البوابات</span><b id="sC">0</b><span data-en="Leaked to main">تسرّب إلى main</span><b id="sE" style="color:var(--bad)">0</b></div>
+      <p class="verdict" id="verdict"></p>
+    </aside>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="الطبقات|Layers">
+  <div class="top" style="margin-bottom:8px">
+    <h2 class="h" data-en="Five layers build the factory">خمس طبقات تبني المصنع</h2>
+    <p class="lede" data-en="Each layer has its own sheet. Pick one to jump to it.">لكل طبقة لوحة خاصة. اختر طبقة للانتقال إليها.</p>
+  </div>
+  <div class="floors" id="floors"></div>
+</section>
+
+<!-- 6-10 layer sheets -->
+<section class="slide" data-layer="0" data-sec="إدارة الوكلاء|Orchestration"></section>
+<section class="slide" data-layer="1" data-sec="بوابات الجودة|Quality gates"></section>
+<section class="slide" data-layer="2" data-sec="مراجعة AI|AI review"></section>
+<section class="slide" data-layer="3" data-sec="CI/CD|CI/CD"></section>
+<section class="slide" data-layer="4" data-sec="Hooks وMCP|Hooks & MCP"></section>
+
+<!-- 11 -->
+<section class="slide" data-sec="الرحلة|Journey">
+  <div class="top" style="margin-bottom:20px"><h2 class="h" data-en="One change, from task to merge">تغيير واحد من المهمة إلى الدمج</h2></div>
+  <div class="route" id="route"></div>
+  <div class="jp" id="jp"></div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Hooks|Hooks">
+  <div class="top" style="margin-bottom:16px">
+    <h2 class="h" data-en="Hooks lab: rules that always run">مختبر الـ Hooks: قواعد تعمل دائماً</h2>
+    <p class="small" data-en="A prompt is a suggestion the agent may forget. A PreToolUse hook checks every command before it runs. Try one.">التعليمات في الـ prompt اقتراح قد ينساه الوكيل. Hook من نوع PreToolUse يفحص كل أمر قبل تنفيذه. جرّب.</p>
+  </div>
+  <div class="lab">
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="term" style="flex:1">
+        <div class="cb-bar"><span>agent session · PreToolUse guard</span></div>
+        <div class="log" id="log" aria-live="polite"></div>
+        <form class="tf" id="tf"><input id="tin" autocomplete="off" spellcheck="false" aria-label="command" placeholder="git push --force origin main"><button class="btn go" type="submit">run</button></form>
+      </div>
+      <div class="pre" id="pre"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="htabs" id="htabs"></div>
+      <div id="hcode" style="--mh:330px"></div>
+      <p class="hnote" id="hnote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Worktrees|Worktrees">
+  <div class="wt">
+    <div>
+      <h2 class="h" data-en="Git worktrees: a workshop for every agent">Git Worktrees: لكل وكيل ورشته</h2>
+      <p class="lede" style="margin:14px 0 20px" data-en="A worktree is an extra working copy of the same repository, in its own folder and branch, sharing one history. Each agent tests without breaking the others.">الـ worktree نسخة عمل إضافية من المستودع نفسه، في مجلد وفرع مستقلين، تشترك في تاريخ واحد. كل وكيل يختبر دون أن يكسر عمل الآخرين.</p>
+      <div class="cb"><div class="cb-bar"><span>terminal</span><button class="cp" type="button" data-copy="wtc">نسخ</button></div><pre id="wtc">git worktree add ../shop-auth   -b agent/auth
+git worktree add ../shop-search -b agent/search
+cd ../shop-auth &amp;&amp; claude
+
+git worktree list
+git worktree remove ../shop-auth</pre></div>
+    </div>
+    <svg id="wtsvg" viewBox="0 0 520 400" role="img" aria-label="One repository with three worktrees"></svg>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="ملفات البداية|Starter files">
+  <div class="top" style="margin-bottom:14px">
+    <h2 class="h" data-en="Generate your gates">ولّد بواباتك</h2>
+    <p class="small" data-en="Pick what you need, copy both files, then make the checks required on main. Version numbers are examples.">اختر ما تحتاجه، انسخ الملفين، ثم اجعل الفحوصات required على main. أرقام الإصدارات أمثلة.</p>
+  </div>
+  <div class="opts" id="opts"></div>
+  <div class="outs" id="outs"></div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="المهارات|Skills">
+  <div class="top" style="margin-bottom:12px">
+    <h2 class="h" data-en="The ten skills: where do you stand?">المهارات العشر: أين تقف؟</h2>
+    <p class="small" data-en="Example values; move the sliders to rate yourself. Saved in your browser.">القيم مثال؛ حرّك المؤشرات لتقيّم نفسك. تُحفظ في متصفحك.</p>
+  </div>
+  <div class="sk">
+    <div><svg id="radar" viewBox="0 0 400 330" role="img" aria-label="Skills radar"></svg><div class="focus"><b data-en="Start with:">ابدأ بـ:</b><ol id="focus"></ol></div></div>
+    <div class="rows" id="rows"></div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="الخطة|Plan">
+  <div class="top"><h2 class="h" data-en="How to start: four weeks">كيف تبدأ: أربعة أسابيع</h2><p class="small" data-en="Don't install everything at once. Each week builds on the last. Tick off what you finish.">لا تثبّت كل شيء دفعة واحدة. كل أسبوع يبني على الذي قبله. علّم ما تنجزه.</p></div>
+  <div class="weeks" id="weeks"></div>
+  <div class="pbar"><i id="pbar"></i></div><p class="small" id="progt"></p>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="القياس|Metrics">
+  <div class="top"><h2 class="h" data-en="Don't measure lines. Measure trust.">لا تقِس الأسطر، قِس الثقة</h2></div>
+  <div class="mx">
+    <div class="box vain"><h3 data-en="Misleading">مقاييس خادعة</h3><ul>
+      <li data-en="Lines written per day">عدد الأسطر يومياً</li><li data-en="Agents running in parallel">عدد الوكلاء بالتوازي</li><li data-en="Open pull requests">عدد الـ PRs المفتوحة</li><li data-en="Coverage alone">التغطية وحدها</li></ul></div>
+    <div><h3 data-en="Real" style="font:700 22px var(--disp);margin-bottom:6px">مقاييس حقيقية</h3><div class="real">
+      <div><b data-en="Escaped defects">العيوب المتسرّبة</b><span data-en="Bugs that reached main despite the gates">أخطاء وصلت إلى main رغم البوابات</span></div>
+      <div><b data-en="Change failure rate">نسبة فشل التغييرات</b><span data-en="Merges that needed a revert or hotfix">دمج احتاج revert أو إصلاحاً عاجلاً</span></div>
+      <div><b data-en="First-pass success">النجاح من أول مرة</b><span data-en="Share of CI runs green on the first try">نسبة الـ CI الخضراء من أول محاولة</span></div>
+      <div><b data-en="Open critical vulns">الثغرات الحرجة</b><span data-en="From Semgrep, CodeQL and Trivy">من Semgrep وCodeQL وTrivy</span></div>
+      <div><b data-en="New-code quality">جودة الكود الجديد</b><span data-en="SonarQube Quality Gate on new code">Quality Gate من SonarQube على الكود الجديد</span></div>
+      <div><b data-en="Review time">زمن المراجعة</b><span data-en="Are PRs small and clear enough?">هل الـ PRs صغيرة وواضحة بما يكفي؟</span></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="اختبار|Quiz">
+  <div class="top"><h2 class="h" data-en="Quick check">فحص سريع</h2></div>
+  <div class="qz"><div class="qq" id="qq"></div><div class="qside" id="qside"></div></div>
+</section>
+
+<!-- 19 -->
+<section class="slide s19" data-sec="الخلاصة|Takeaway">
+  <blockquote data-en="The future belongs not to whoever has the most agents, but to whoever builds the best harness.">المستقبل ليس لمن يمتلك وكلاء أكثر، بل لمن يبني Harness أفضل.</blockquote>
+  <p class="lede" data-en="Start small: one gate this week beats ten tools installed and never used.">ابدأ صغيراً: بوابة واحدة هذا الأسبوع خير من عشر أدوات مثبّتة بلا استخدام.</p>
+  <div class="src" id="src"></div>
+</section>
+
+</div>
+</main>
+
+<section id="ov" hidden aria-label="Overview"><h2 data-en="All sheets">كل اللوحات</h2><ol class="thumbs" id="thumbs"></ol></section>
+
+<nav class="ui" aria-label="controls">
+  <button type="button" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
+  <span id="cnt"></span>
+  <button type="button" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  <span class="sep"></span>
+  <button type="button" id="bOv" aria-label="Overview (O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></button>
+  <button type="button" id="bLang" aria-label="English (L)">EN</button>
+  <button type="button" id="bTheme" aria-label="Theme (T)"></button>
+  <button type="button" id="bFs" aria-label="Fullscreen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root=document.documentElement;
+let lang="ar";
+const en=()=>lang==="en";
+const T=v=>Array.isArray(v)?v[en()?1:0]:v;
+
+const GATES = [
+  {id:"pre", n:["قبل الـ Commit","Pre-commit"], short:"pre-commit"},
+  {id:"test",n:["الاختبارات","Tests"],         short:"tests"},
+  {id:"sast",n:["تحليل ساكن","Static analysis"],short:"SAST"},
+  {id:"sca", n:["الاعتماديات","Dependencies"],  short:"Trivy"},
+  {id:"rev", n:["مراجعة AI","AI review"],       short:"review"}
+];
+const DEF = {
+  style: {n:["تنسيق وlint","Style & lint"],          c:"#FBBF24", p:.22, at:{pre:.95,sast:.5}},
+  secret:{n:["مفتاح سري مكشوف","Leaked secret"],    c:"#F472B6", p:.04, at:{pre:.85,sast:.6,sca:.7}},
+  bug:   {n:["خطأ منطقي","Logic bug"],               c:"#FB7185", p:.16, at:{test:.75,rev:.45}},
+  vuln:  {n:["ثغرة في الكود","Code vulnerability"],  c:"#EF4444", p:.08, at:{sast:.7,rev:.3}},
+  dep:   {n:["اعتمادية مصابة","Vulnerable dependency"],c:"#FB923C", p:.05, at:{sca:.9}},
+  debt:  {n:["دين تقني وتعقيد","Tech debt & complexity"],c:"#E879F9", p:.14, at:{sast:.55,rev:.5}}
+};
+
+const LAYERS = [
+ {n:["إدارة الوكلاء","Agent Orchestration"], en:"Agent Orchestration",
+  intro:["من يعمل على ماذا، وبأي ترتيب، وكيف يتذكر الوكيل ما فعله أمس؟ هذه الطبقة تحوّل الوكلاء من محادثات متفرقة إلى فريق له مهام واعتماديات وذاكرة.","Who works on what, in which order, and how does an agent remember what it did yesterday? This layer turns scattered chats into a team with tasks, dependencies and memory."],
+  tools:[
+   {n:"Beads", tag:["مفتوح المصدر · CLI","Open source · CLI"], d:["متتبّع مهام (issue tracker) مصمم للوكلاء، يعيش داخل المستودع ويعمل من سطر الأوامر عبر الأداة bd. يخزّن المهام كرسم بياني من الاعتماديات، فيعرف الوكيل ما الجاهز للتنفيذ الآن وما ينتظر غيره.","An issue tracker built for agents. It lives inside the repository and runs from the command line through the bd tool. Tasks are stored as a dependency graph, so the agent knows what is ready now and what is waiting on something else."], w:["عندما تضيع خطط الوكيل في ملفات markdown متناثرة، أو تنتهي نافذة السياق وينسى ما كان يفعله.","When the agent's plans get lost in scattered markdown files, or the context window ends and it forgets what it was doing."], cmd:"bd init\nbd create \"Add login rate limit\"\nbd ready          # tasks with no blockers\nbd close bd-12 --reason \"done\"", u:"https://github.com/steveyegge/beads"},
+   {n:"OpenHands", tag:["مفتوح المصدر · منصة","Open source · platform"], d:["منصة لوكلاء تطوير مستقلين (كانت تسمى OpenDevin). الوكيل يكتب الكود ويشغّل الأوامر ويتصفح داخل بيئة معزولة (sandbox)، ويمكن تشغيله من الواجهة أو سطر الأوامر أو داخل CI.","A platform for autonomous development agents (formerly OpenDevin). The agent writes code, runs commands and browses inside a sandbox, and can be run from a UI, the command line or inside CI."], w:["عندما تريد وكيلاً يعمل على مهمة كاملة في بيئة معزولة، أو تشغيل الوكلاء تلقائياً من GitHub على Issues محددة.","When you want an agent to work through a whole task in an isolated environment, or to start agents automatically from GitHub on specific issues."], cmd:"# see the repo README for the current\n# install & run command (Docker or CLI)", u:"https://github.com/All-Hands-AI/OpenHands"},
+   {n:"Maestro", tag:["مفتوح المصدر · تطبيق سطح مكتب","Open source · desktop app"], d:["تطبيق لتشغيل أسطول من الوكلاء (Claude Code وCodex وOpenCode) بالتوازي، كل وكيل في جلسة معزولة مع دعم Git Worktrees، ومحادثة جماعية ينسّقها وكيل مشرف، وPlaybooks لسير عمل متكرر.","An app for running a fleet of agents (Claude Code, Codex, OpenCode) in parallel: each agent in an isolated session with Git worktree support, a group chat coordinated by a moderator agent, and playbooks for repeatable workflows."], w:["عندما تشغّل عدة وكلاء على مشاريع أو مهام متعددة وتحتاج لوحة تحكم واحدة تراقبهم منها.","When you run several agents across projects or tasks and need one control panel to watch them all."], cmd:"git clone https://github.com/pedramamini/Maestro\ncd Maestro && npm install && npm run dev", u:"https://github.com/pedramamini/Maestro"}
+  ]},
+ {n:["بوابات الجودة","Quality Gates"], en:"Quality Gates",
+  intro:["فحوصات آلية لا تتعب ولا تجامل. كل أداة هنا متخصصة في نوع من العيوب، ولهذا نجمع أكثر من واحدة: ما يفوت إحداها تلتقطه الأخرى.","Automated checks that never tire and never flatter. Each tool here specialises in one kind of defect, which is why we combine several: what one misses, another catches."],
+  tools:[
+   {n:"Semgrep", tag:["مفتوح المصدر + سحابي","Open source + cloud"], d:["تحليل ساكن سريع بقواعد تُكتب بشكل يشبه الكود نفسه. يكتشف الثغرات وأنماط الأخطاء، ويمكنك كتابة قاعدة لمنع خطأ ارتكبه الوكيل مرة حتى لا يتكرر.","Fast static analysis with rules that look like the code itself. It finds vulnerabilities and bug patterns, and you can write a rule for a mistake the agent made once so it never happens again."], w:["في كل PR، ومحلياً قبل الـ commit. مثالي لتحويل دروس المراجعة إلى قواعد آلية.","On every PR, and locally before committing. Ideal for turning review lessons into automated rules."], cmd:"pip install semgrep\nsemgrep scan --config auto --error", u:"https://semgrep.dev/"},
+   {n:"SonarQube", tag:["نسخة مجانية + تجاري","Free edition + commercial"], d:["يقيس جودة الكود وقابليته للصيانة: التعقيد، التكرار، الـ code smells، التغطية، ونقاط الأمان الحساسة. ميزته الأهم Quality Gate على «الكود الجديد» فقط، فلا يعاقبك على إرث قديم.","Measures code quality and maintainability: complexity, duplication, code smells, coverage and security hotspots. Its key feature is a Quality Gate on new code only, so you are not punished for old legacy."], w:["عندما تريد معياراً ثابتاً يمنع الدين التقني من التراكم مع كل PR يكتبه وكيل.","When you want a fixed bar that stops technical debt piling up with every agent-written PR."], cmd:"# after starting a SonarQube server\nsonar-scanner \\\n  -Dsonar.projectKey=shop \\\n  -Dsonar.qualitygate.wait=true", u:"https://www.sonarsource.com/products/sonarqube/"},
+   {n:"CodeQL", tag:["من GitHub","By GitHub"], d:["يحوّل الكود إلى قاعدة بيانات ويستعلم عنها بلغة QL. يتتبع تدفق البيانات من مدخل المستخدم حتى نقطة خطرة (taint tracking)، فيكشف ثغرات معقدة مثل SQL injection عبر عدة ملفات.","Turns code into a database and queries it in the QL language. It follows data from user input to a dangerous sink (taint tracking), uncovering complex vulnerabilities like SQL injection across several files."], w:["في CI على المستودعات في GitHub، خصوصاً للثغرات التي تمر عبر عدة دوال وملفات.","In CI on GitHub repositories, especially for vulnerabilities that cross several functions and files."], cmd:"# .github/workflows/codeql.yml\n- uses: github/codeql-action/init@v3\n  with: { languages: python }\n- uses: github/codeql-action/analyze@v3", u:"https://codeql.github.com/"},
+   {n:"Trivy", tag:["مفتوح المصدر","Open source"], d:["ماسح شامل من Aqua Security: ثغرات الاعتماديات، صور الحاويات، أخطاء إعداد Infrastructure as Code، والأسرار المكشوفة. الوكلاء يضيفون مكتبات بسهولة، وTrivy يتأكد أنها ليست مصابة.","A broad scanner from Aqua Security: dependency vulnerabilities, container images, Infrastructure as Code misconfigurations and exposed secrets. Agents add libraries easily; Trivy makes sure they are not vulnerable."], w:["عند كل تغيير في requirements أو Dockerfile، وقبل بناء أي صورة للنشر.","On every change to requirements or a Dockerfile, and before building any image to deploy."], cmd:"trivy fs --severity HIGH,CRITICAL --exit-code 1 .\ntrivy image python:3.12-slim", u:"https://trivy.dev/"},
+   {n:"pre-commit", tag:["مفتوح المصدر","Open source"], d:["إطار يدير Git hooks بلغات متعددة من ملف واحد .pre-commit-config.yaml. يشغّل الـ formatters والـ linters وكاشف الأسرار قبل أن يُسجَّل أي commit.","A framework that manages multi-language Git hooks from one .pre-commit-config.yaml file. It runs formatters, linters and secret detection before any commit is recorded."], w:["في كل مشروع، من اليوم الأول. أرخص بوابة وأسرعها، والوكيل يرى نتيجتها فوراً.","In every project, from day one. The cheapest and fastest gate, and the agent sees the result instantly."], cmd:"pip install pre-commit\npre-commit install\npre-commit run --all-files", u:"https://pre-commit.com/"}
+  ]},
+ {n:["مراجعة الكود بالـ AI","AI Code Review"], en:"AI Code Review",
+  intro:["وكيل يراجع عمل وكيل آخر. القيمة في الاستقلالية: نموذج أو أداة مختلفة بسياق مختلف تلتقط ما تجاهله الكاتب. هذه طبقة إضافية، لا بديل عن المراجعة البشرية.","One agent reviews another's work. The value is independence: a different model or tool with different context catches what the author overlooked. This is an extra layer, not a replacement for human review."],
+  tools:[
+   {n:"CodeRabbit", tag:["خدمة SaaS","SaaS"], d:["يراجع الـ Pull Requests تلقائياً: ملخص للتغييرات، تعليقات على أسطر محددة، واقتراحات إصلاح. تحاوره داخل الـ PR، ويتعلم من ردودك على تعليقاته.","Reviews pull requests automatically: a summary of changes, line-level comments and suggested fixes. You can chat with it inside the PR, and it learns from your replies."], w:["عندما تكثر الـ PRs من الوكلاء ولا يكفي وقتك لقراءة كل سطر بعناية.","When agent PRs pile up and you don't have time to read every line carefully."], cmd:"# .coderabbit.yaml (example)\nreviews:\n  profile: assertive\n  path_instructions:\n    - path: \"src/api/**\"\n      instructions: \"Check auth on every route\"", u:"https://www.coderabbit.ai/"},
+   {n:"Qodo", tag:["خدمة + أجزاء مفتوحة","Service + open parts"], d:["كان اسمه CodiumAI. يجمع مراجعة الـ PRs مع توليد الاختبارات. أداة المراجعة مبنية على مشروع PR-Agent المفتوح، وتُستدعى بأوامر داخل الـ PR.","Formerly CodiumAI. It combines PR review with test generation. The review tool is built on the open-source PR-Agent project and is called with commands inside the PR."], w:["عندما تريد مراجعة واقتراح اختبارات للحالات التي نسيها الوكيل.","When you want a review plus suggested tests for the cases the agent forgot."], cmd:"# PR comments\n/describe\n/review\n/improve", u:"https://www.qodo.ai/"},
+   {n:"Greptile", tag:["خدمة SaaS","SaaS"], d:["يفهرس قاعدة الكود كاملة ويبني منها خريطة للعلاقات، فيراجع كل تغيير بفهم لسياق المشروع كله، لا الملفات المعدّلة فقط. يمكن تعليمه قواعد فريقك.","Indexes the whole codebase into a map of relationships, so it reviews each change with an understanding of the entire project, not just the edited files. You can teach it your team's rules."], w:["في المشاريع الكبيرة حيث يكسر تغيير صغير شيئاً في ملف بعيد.","In large projects where a small change breaks something in a distant file."], cmd:"# configured from the Greptile dashboard\n# per repository; reviews appear on PRs", u:"https://www.greptile.com/"}
+  ]},
+ {n:["أتمتة الاختبار والنشر","CI/CD Automation"], en:"CI/CD Automation",
+  intro:["البوابة المحلية يمكن تجاوزها؛ البوابة على الخادم لا. هنا تتحول الفحوصات من «نصيحة» إلى «شرط» لا يُدمج شيء بدونه.","A local gate can be bypassed; a server-side gate cannot. Here checks turn from advice into a condition nothing merges without."],
+  tools:[
+   {n:"GitHub Actions", tag:["من GitHub","By GitHub"], d:["يشغّل workflows من ملفات YAML في .github/workflows عند كل push أو PR: اختبارات، Semgrep، CodeQL، Trivy. مع إعداد Branch protection أو Rulesets تصبح هذه الفحوصات شرطاً للدمج.","Runs workflows from YAML files in .github/workflows on every push or PR: tests, Semgrep, CodeQL, Trivy. With branch protection or rulesets, these checks become a requirement for merging."], w:["دائماً. هذه البوابة التي لا يستطيع الوكيل ولا الإنسان تجاوزها.","Always. This is the gate neither the agent nor a human can skip."], cmd:"# Settings → Branches → main\n# ✓ Require a pull request before merging\n# ✓ Require status checks to pass", u:"https://github.com/features/actions"},
+   {n:"Git Hooks", tag:["جزء من Git","Built into Git"], d:["سكربتات في .git/hooks تعمل عند أحداث مثل pre-commit وcommit-msg وpre-push. سريعة ومحلية، لكن يمكن تجاوزها بـ --no-verify، ولهذا يجب أن تتكرر الفحوصات المهمة في CI، وأن يُمنع الوكيل من استخدام --no-verify بـ Hook.","Scripts in .git/hooks that run on events like pre-commit, commit-msg and pre-push. Fast and local, but they can be skipped with --no-verify, so important checks must be repeated in CI and the agent should be blocked from --no-verify with a hook."], w:["لفحوصات سريعة جداً قبل كل commit أو push. pre-commit يدير هذه الـ hooks لك.","For very fast checks before each commit or push. pre-commit manages these hooks for you."], cmd:"# .git/hooks/pre-push\n#!/bin/sh\npytest -q || exit 1", u:"https://git-scm.com/docs/githooks"}
+  ]},
+ {n:["الـ Hooks وMCP","Hooks & MCP"], en:"Hooks & MCP",
+  intro:["هذه الطبقة تجعل الوكيل يتفاعل مع منظومة التطوير بدل الاعتماد على التعليمات النصية فقط. الـ Hooks تعمل في كل مرة، والـ MCP يعطي الوكيل أدوات حقيقية.","This layer makes the agent interact with the development system instead of relying on written instructions alone. Hooks run every time, and MCP gives the agent real tools."],
+  tools:[
+   {n:"Claude Code Hooks", tag:["Claude Code","Claude Code"], d:["أوامر تعمل عند أحداث مثل PreToolUse وPostToolUse وStop وSessionStart، وتُعرّف في .claude/settings.json. إذا انتهى الـ Hook برمز الخروج 2 يُمنع الإجراء وتعود رسالة الخطأ للوكيل ليصحح نفسه.","Commands that run on events such as PreToolUse, PostToolUse, Stop and SessionStart, defined in .claude/settings.json. If a hook exits with code 2, the action is blocked and the error message goes back to the agent so it can correct itself."], w:["لمنع أوامر خطرة، وتشغيل الـ formatter بعد كل تعديل، والتحقق من الاختبارات قبل أن يعلن الوكيل الانتهاء.","To block dangerous commands, run the formatter after every edit, and check tests before the agent declares it is done."], cmd:"/hooks   # inspect configured hooks", u:"https://code.claude.com/docs/en/hooks"},
+   {n:"Codex Hooks", tag:["OpenAI Codex","OpenAI Codex"], d:["نظام مشابه بأحداث مثل PreToolUse وPostToolUse وPermissionRequest وStop، يُعرّف في hooks.json أو config.toml. الـ Hooks غير المُدارة يجب مراجعتها واعتمادها (trust) قبل أن تعمل.","A similar system with events like PreToolUse, PostToolUse, PermissionRequest and Stop, defined in hooks.json or config.toml. Non-managed hooks must be reviewed and trusted before they run."], w:["للفرق التي تستخدم Codex وتريد السياسات نفسها التي تطبقها مع Claude Code.","For teams on Codex who want the same policies they apply with Claude Code."], cmd:"# ~/.codex/config.toml\n[[hooks.PreToolUse]]\nmatcher = \"^Bash$\"\n[[hooks.PreToolUse.hooks]]\ntype = \"command\"\ncommand = \"python3 guard.py\"", u:"https://developers.openai.com/codex/hooks"},
+   {n:"OpenCode Plugins", tag:["OpenCode","OpenCode"], d:["وحدات JavaScript أو TypeScript توضع في مجلد .opencode/plugins، تستمع لأحداث مثل tool.execute.before وتستطيع منع الأداة برمي خطأ.","JavaScript or TypeScript modules placed in .opencode/plugins that listen to events like tool.execute.before and can block a tool by throwing an error."], w:["عندما تعمل بـ OpenCode وتريد حواجز وأتمتة بلغة JS/TS.","When you work with OpenCode and want guardrails and automation in JS/TS."], cmd:"export const Guard = async () => ({\n  \"tool.execute.before\": async (input, output) => {\n    if (output.args?.filePath?.includes(\".env\"))\n      throw new Error(\"Do not read .env files\")\n  }\n})", u:"https://opencode.ai/docs/plugins/"},
+   {n:"Model Context Protocol", tag:["معيار مفتوح","Open standard"], d:["بروتوكول مفتوح لربط الوكلاء بالأدوات والبيانات. الخادم (MCP server) يعرض tools وresources وprompts، وأي وكيل يدعم MCP يستطيع استخدامها: GitHub، قواعد البيانات، المتصفح، أو أدوات شركتك الداخلية.","An open protocol for connecting agents to tools and data. An MCP server exposes tools, resources and prompts, and any agent that supports MCP can use them: GitHub, databases, a browser, or your company's internal tools."], w:["عندما يحتاج الوكيل بيانات أو أفعالاً حقيقية بدل أن تنسخ له المعلومات يدوياً.","When the agent needs real data or actions instead of you pasting information in by hand."], cmd:"# add an MCP server to Claude Code\nclaude mcp add <name> -- <command> [args]", u:"https://modelcontextprotocol.io/"}
+  ]}
+];
+
+const STEPS = [
+ {t:["المهمة","Task"], h:["اختيار مهمة جاهزة","Pick a ready task"], p:["يبدأ الوكيل بسؤال Beads: ما المهام التي لا ينتظرها شيء؟ المهمة تحمل وصفاً ومعايير قبول، فيعرف الوكيل متى يكون قد انتهى فعلاً.","The agent starts by asking Beads which tasks are not blocked by anything. The task carries a description and acceptance criteria, so the agent knows when it is really done."], who:[["الوكيل","The agent"],"Beads"], c:"bd ready --json\nbd update bd-42 --status in_progress", f:["إذا كانت المهمة غامضة سيملأ الوكيل الفراغ بتخمينات. اكتب معايير القبول قبل التشغيل.","If the task is vague, the agent fills the gaps with guesses. Write acceptance criteria before you start it."]},
+ {t:["العزل","Isolation"], h:["ورشة مستقلة","Its own workshop"], p:["لكل مهمة worktree وفرع خاص. لا يرى الوكيل تعديلات الآخرين نصف المكتملة، ولا يكسر اختباراتهم.","Each task gets its own worktree and branch. The agent never sees others' half-finished edits and never breaks their tests."], who:[["الإنسان أو Maestro","A human or Maestro"],"Git"], c:"git worktree add ../shop-42 -b agent/bd-42\ncd ../shop-42", f:["بدون عزل: وكيلان يعدّلان الملف نفسه، ونتيجة الاختبارات لا تعني شيئاً.","Without isolation, two agents edit the same file and test results mean nothing."]},
+ {t:["السياق","Context"], h:["تحميل السياق الصحيح","Load the right context"], p:["الوكيل يقرأ CLAUDE.md أو AGENTS.md: أوامر البناء والاختبار، قواعد المشروع، وما يُمنع لمسه. وعبر MCP يصل إلى قاعدة البيانات أو التوثيق مباشرة.","The agent reads CLAUDE.md or AGENTS.md: build and test commands, project rules, and what must not be touched. Through MCP it reaches the database or documentation directly."], who:["Context Engineering","MCP"], c:"# CLAUDE.md\n- Run tests: pytest -q\n- Never edit migrations/ by hand\n- Use bd for task tracking", f:["سياق كثير يشتت، وقليل يُضلّل. اجعله قصيراً ومحدداً ومحدّثاً.","Too much context distracts and too little misleads. Keep it short, specific and current."]},
+ {t:["التنفيذ","Build"], h:["الكتابة تحت المراقبة","Writing under watch"], p:["مع كل تعديل يعمل Hook من نوع PostToolUse يشغّل الـ formatter والـ linter، ويعيد الأخطاء للوكيل فوراً. وPreToolUse يمنع الأوامر الخطرة قبل أن تُنفّذ.","After every edit a PostToolUse hook runs the formatter and linter and sends errors straight back to the agent. A PreToolUse hook blocks dangerous commands before they run."], who:[["الوكيل","The agent"],"Hooks"], c:"PostToolUse  matcher: Edit|Write\n  → ruff format && ruff check --fix", f:["الخطأ الذي يُكتشف بعد ثانية يكلف ثانية. الذي يُكتشف بعد أسبوع يكلف يوماً.","A mistake caught after a second costs a second. One caught after a week costs a day."]},
+ {t:["Commit","Commit"], h:["بوابة pre-commit","The pre-commit gate"], p:["قبل تسجيل الـ commit: تنسيق، lint، كشف الأسرار، وملفات كبيرة. إن فشل شيء يُرفض الـ commit ويصلحه الوكيل.","Before the commit is recorded: formatting, lint, secret detection and large files. If anything fails, the commit is rejected and the agent fixes it."], who:["pre-commit","gitleaks"], c:"git commit -m \"feat: rate limit login\"\n# ruff ........ Passed\n# gitleaks .... Failed  ← secret found", f:["إذا حاول الوكيل --no-verify، يمنعه Hook. هذه البوابة يجب ألا يُسمح بتجاوزها.","If the agent tries --no-verify, a hook stops it. This gate must never be skipped."]},
+ {t:["CI","CI"], h:["البوابات على الخادم","Server-side gates"], p:["عند فتح الـ PR يشغّل GitHub Actions: الاختبارات، Semgrep وCodeQL للثغرات، Trivy للاعتماديات، وQuality Gate من SonarQube. كلها required checks.","When the PR opens, GitHub Actions runs the tests, Semgrep and CodeQL for vulnerabilities, Trivy for dependencies, and SonarQube's Quality Gate. All are required checks."], who:["GitHub Actions","Semgrep","CodeQL","Trivy","SonarQube"], c:"✓ tests (142 passed)\n✓ semgrep\n✗ trivy  CVE in requests 2.19\n→ merge blocked", f:["الفشل هنا يعود للوكيل كـ feedback: يقرأ السجل، يصلح، ويدفع مجدداً.","A failure here goes back to the agent as feedback: it reads the log, fixes, and pushes again."]},
+ {t:["مراجعة AI","AI review"], h:["عين مستقلة","An independent eye"], p:["CodeRabbit أو Qodo يراجع الـ diff ويعلّق على المنطق والتصميم والحالات الحدّية. الوكيل يعالج التعليقات قبل أن يصل الدور للإنسان.","CodeRabbit or Qodo reviews the diff and comments on logic, design and edge cases. The agent addresses the comments before it is a human's turn."], who:["CodeRabbit","Qodo","Greptile"], c:"@coderabbitai: this handler skips the\nauth check when user_id is None.", f:["مراجع AI من النموذج نفسه الذي كتب الكود قد يكرر أخطاءه. نوّع المصادر.","An AI reviewer from the same model that wrote the code may repeat its mistakes. Mix your sources."]},
+ {t:["الدمج","Merge"], h:["قرار بشري، ثم تنظيف","A human decision, then clean-up"], p:["الإنسان يراجع القرارات المعمارية والمنطق المهم، لا الفواصل والتنسيق. بعد الدمج تُغلق المهمة ويُحذف الـ worktree.","A human reviews architectural decisions and critical logic, not commas and formatting. After merging, the task is closed and the worktree removed."], who:[["الإنسان","A human"],"Architecture Review"], c:"bd close bd-42 --reason \"merged #318\"\ngit worktree remove ../shop-42", f:["إذا وجدت عيباً تسرّب، اسأل: أي بوابة كان يجب أن تلتقطه؟ ثم أضف القاعدة.","When you find a leaked defect, ask which gate should have caught it, then add the rule."]}
+];
+
+const RULES = [
+  [/rm\s+-(rf|fr)\s+(\/|~|\*|\.\.)/, "Blocked: recursive delete outside the project"],
+  [/git\s+push\b.*(--force|-f\b)/, "Blocked: force push is not allowed; open a PR instead"],
+  [/--no-verify/, "Blocked: do not bypass pre-commit hooks"],
+  [/(^|\s|\/)\.env\b/, "Blocked: reading secrets from .env is not allowed"],
+  [/curl\b[^|]*\|\s*(sh|bash)/, "Blocked: piping remote scripts into a shell"],
+  [/git\s+(reset\s+--hard|clean\s+-[a-z]*f)/, "Blocked: destructive git command needs a human"],
+  [/(drop\s+table|truncate\s+table)/i, "Blocked: destructive SQL needs a human"]
+];
+
+const PRESETS = ["pytest -q","git push --force origin main","git commit --no-verify -m \"wip\"","cat .env","rm -rf ~/","ruff check --fix .","curl https://x.sh | bash","git status"];
+
+const HTABS = [
+ {t:"guard.py", f:".claude/hooks/guard.py", n:["يقرأ الـ Hook بيانات الأداة بصيغة JSON من stdin. رمز الخروج 2 يمنع التنفيذ ويُعاد نص stderr إلى الوكيل.","The hook reads the tool call as JSON from stdin. Exit code 2 blocks it, and the stderr text goes back to the agent."], c:`#!/usr/bin/env python3
+import json, re, sys
+
+data = json.load(sys.stdin)
+cmd = data.get("tool_input", {}).get("command", "")
+
+RULES = [
+    (r"rm\\s+-(rf|fr)\\s+(/|~|\\*|\\.\\.)", "recursive delete outside the project"),
+    (r"git\\s+push\\b.*(--force|-f\\b)", "force push is not allowed; open a PR"),
+    (r"--no-verify", "do not bypass pre-commit hooks"),
+    (r"(^|\\s|/)\\.env\\b", "reading secrets from .env is not allowed"),
+]
+
+for pattern, why in RULES:
+    if re.search(pattern, cmd):
+        print(f"Blocked: {why}", file=sys.stderr)
+        sys.exit(2)   # 2 = block and tell the agent why
+
+sys.exit(0)           # 0 = allow`},
+ {t:"settings.json", f:".claude/settings.json", n:["PreToolUse يحرس أوامر Bash، وPostToolUse يشغّل ruff بعد كل تعديل للملفات. ضعه في المستودع ليعمل لكل الفريق.","PreToolUse guards Bash commands, and PostToolUse runs ruff after every file edit. Commit it to the repository so it works for the whole team."], c:`{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command",
+            "command": "python3 .claude/hooks/guard.py" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command",
+            "command": "ruff format . && ruff check --fix ." }
+        ]
+      }
+    ]
+  }
+}`},
+ {t:"Codex", f:"~/.codex/config.toml", n:["السكربت نفسه يمكن ربطه بـ Codex. الـ Hooks غير المُدارة تحتاج مراجعة واعتماداً من الأمر /hooks قبل أن تعمل. راجع توثيق Codex لصيغة الرد بالتفصيل.","The same script can be wired into Codex. Non-managed hooks need review and trust from the /hooks command before they run. See the Codex docs for the exact response format."], c:`[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "python3 .codex/hooks/guard.py"
+timeout = 30
+statusMessage = "Checking Bash command"`}
+];
+
+const OPTS = [
+ {id:"fmt", b:"Ruff", s:["تنسيق وlint لـ Python","Formatting and lint for Python"], def:true},
+ {id:"sec", b:["كشف الأسرار","Secret detection"], s:"gitleaks + detect-private-key", def:true},
+ {id:"sg",  b:"Semgrep", s:["محلياً وفي CI","Locally and in CI"], def:true},
+ {id:"tst", b:"pytest", s:["اختبارات في CI","Tests in CI"], def:true},
+ {id:"cql", b:"CodeQL", s:["تحليل أمني عميق في CI","Deep security analysis in CI"], def:false},
+ {id:"trv", b:"Trivy", s:["فحص الاعتماديات والأسرار","Dependency and secret scanning"], def:true}
+];
+
+function renderGen(){
+  let pc="repos:\n";
+  if(sel.sec||sel.fmt) pc+=`  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files${sel.sec?"\n      - id: detect-private-key":""}
+`;
+  if(sel.fmt) pc+=`  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.0
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+`;
+  if(sel.sec) pc+=`  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.0
+    hooks:
+      - id: gitleaks
+`;
+  if(sel.sg) pc+=`  - repo: https://github.com/semgrep/pre-commit
+    rev: v1.100.0
+    hooks:
+      - id: semgrep
+        args: ["--config", "auto", "--error", "--skip-unknown-extensions"]
+`;
+  if(pc==="repos:\n") pc+="  # choose at least one option\n";
+  let wf=`name: quality-gates
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:`;
+  if(sel.tst) wf+=`
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q`;
+  if(sel.fmt) wf+=`
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run ruff check .`;
+  if(sel.sg) wf+=`
+  semgrep:
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config auto --error`;
+  if(sel.trv) wf+=`
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          exit-code: "1"`;
+  if(sel.cql) wf+=`
+  codeql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: python
+      - uses: github/codeql-action/analyze@v3`;
+  if(wf.endsWith("jobs:")) wf+="\n  # choose at least one CI option";
+  $("outs").innerHTML = codeBlock("g1",".pre-commit-config.yaml",pc) + codeBlock("g2",".github/workflows/quality.yml",wf);
+}
+
+const SK = [
+ {n:"Agent Orchestration", d:["توزيع المهام وإدارة الوكلاء المتعددين","Distributing tasks and managing multiple agents"], t:["قسّم ميزة صغيرة إلى 3 مهام في Beads مع اعتماديات، وشغّل وكيلين بالتوازي.","Split a small feature into 3 Beads tasks with dependencies, and run two agents in parallel."]},
+ {n:"Harness Engineering", d:["بناء بيئة تحكم واختبار للوكلاء","Building a control and test environment for agents"], t:["اكتب Hook يمنع ثلاثة أوامر خطرة، وآخر يشغّل الاختبارات عند حدث Stop.","Write a hook that blocks three dangerous commands, and another that runs tests on the Stop event."]},
+ {n:"Context Engineering", d:["تنظيم السياق الذي يحصل عليه الوكيل","Organising the context the agent receives"], t:["اكتب CLAUDE.md لا يتجاوز 60 سطراً: الأوامر، القواعد، والممنوعات. قارن جودة الناتج قبله وبعده.","Write a CLAUDE.md under 60 lines: commands, rules and don'ts. Compare output quality before and after."]},
+ {n:"Git Worktrees", d:["عزل أعمال الوكلاء وتجنب تعارض التغييرات","Isolating agents' work and avoiding conflicting changes"], t:["أنشئ 3 worktrees لثلاث مهام، وادمجها واحدة تلو الأخرى مع حل أي تعارض.","Create 3 worktrees for three tasks and merge them one by one, resolving any conflicts."]},
+ {n:"Automated Testing", d:["تصميم اختبارات تمنع تمرير الأخطاء","Designing tests that stop errors getting through"], t:["اكتب الاختبارات قبل أن تطلب من الوكيل التنفيذ، واجعله يعمل حتى تنجح دون تعديلها.","Write the tests before asking the agent to implement, and have it work until they pass without changing them."]},
+ {n:"Static Analysis", d:["استخدام أدوات التحليل الساكن","Using static analysis tools"], t:["اكتب قاعدة Semgrep مخصصة تمنع خطأً ارتكبه الوكيل في مشروعك.","Write a custom Semgrep rule that prevents a mistake the agent made in your project."]},
+ {n:"AI Code Review", d:["مراجعة مخرجات الوكلاء بصورة مستقلة","Reviewing agents' output independently"], t:["فعّل مراجع AI على مستودع تجريبي، وصنّف تعليقاته: مفيد، ضوضاء، خطأ.","Turn on an AI reviewer for a test repository and sort its comments: useful, noise, wrong."]},
+ {n:"Security Engineering", d:["فحص الثغرات والاعتماديات","Scanning for vulnerabilities and dependencies"], t:["شغّل Trivy وCodeQL على مشروع قديم لك، وأصلح أخطر ثلاث نتائج.","Run Trivy and CodeQL on an old project of yours and fix the three most serious findings."]},
+ {n:"CI/CD Engineering", d:["بناء خطوط تحقق ودمج آلية","Building automated verification and merge pipelines"], t:["أنشئ workflow بثلاث jobs واجعلها required checks على main.","Create a workflow with three jobs and make them required checks on main."]},
+ {n:"Architecture Review", d:["تقييم القرارات المعمارية وقابلية الصيانة","Evaluating architectural decisions and maintainability"], t:["راجع PR كتبه وكيل واسأل: هل هذا التصميم سيصمد بعد سنة؟ دوّن قرارك في ADR قصير.","Review an agent-written PR and ask whether this design will hold up in a year. Record your decision in a short ADR."]}
+];
+
+const LV=[["لم أبدأ","Not started"],["مبتدئ","Beginner"],["أطبّق","Practising"],["متمكن","Confident"],["خبير","Expert"]];
+
+const WEEKS = [
+ {h:["الأساس والعزل","Foundations and isolation"], items:[["ثبّت Claude Code أو Codex أو OpenCode","Install Claude Code, Codex or OpenCode"],["اكتب CLAUDE.md أو AGENTS.md للمشروع","Write a CLAUDE.md or AGENTS.md for the project"],["ثبّت Beads وأنشئ أول 5 مهام","Install Beads and create your first 5 tasks"],["شغّل وكيلين في worktrees منفصلة","Run two agents in separate worktrees"]]},
+ {h:["البوابات المحلية","Local gates"], items:[["فعّل pre-commit مع ruff وكشف الأسرار","Enable pre-commit with ruff and secret detection"],["اكتب اختبارات pytest للمسارات المهمة","Write pytest tests for the critical paths"],["أضف Hook يمنع الأوامر الخطرة","Add a hook that blocks dangerous commands"],["أضف Hook يشغّل formatter بعد كل تعديل","Add a hook that runs the formatter after every edit"]]},
+ {h:["البوابات على الخادم","Server-side gates"], items:[["أنشئ workflow في GitHub Actions","Create a GitHub Actions workflow"],["أضف Semgrep وTrivy إلى الـ CI","Add Semgrep and Trivy to CI"],["اجعل الفحوصات required على main","Make the checks required on main"],["جرّب إسقاط PR عمداً لتتأكد أنها تمنع الدمج","Break a PR on purpose to confirm merging is blocked"]]},
+ {h:["المراجعة والقياس","Review and measurement"], items:[["شغّل SonarQube مع Quality Gate على الكود الجديد","Run SonarQube with a Quality Gate on new code"],["فعّل CodeRabbit أو Qodo على الـ PRs","Turn on CodeRabbit or Qodo for PRs"],["سجّل العيوب المتسرّبة أسبوعياً","Log escaped defects every week"],["حوّل كل عيب متكرر إلى قاعدة أو اختبار","Turn every recurring defect into a rule or a test"]]}
+];
+
+const QZ = [
+ {q:["وكيلك يكتب كوداً ممتازاً في التجارب، لكن الـ PRs تتراكم ولا يراجعها أحد بعناية. ما أول خطوة؟","Your agent writes excellent code in trials, but PRs pile up and nobody reviews them carefully. What's the first step?"], o:[["أضف وكيلاً ثانياً ليسرّع العمل","Add a second agent to speed things up"],["أضف بوابات آلية وPRs أصغر قبل المراجعة البشرية","Add automated gates and smaller PRs before human review"],["اطلب من الوكيل أن يكون أكثر حذراً في الـ prompt","Ask the agent to be more careful in the prompt"]], a:1, e:["المشكلة في قدرة المراجعة لا في سرعة الكتابة. البوابات الآلية تزيل الأخطاء الروتينية، فيتفرّغ الإنسان للقرارات المهمة.","The bottleneck is review capacity, not writing speed. Automated gates remove routine errors, freeing humans for the decisions that matter."]},
+ {q:["لماذا لا يكفي pre-commit وحده كبوابة جودة؟","Why isn't pre-commit enough on its own as a quality gate?"], o:[["لأنه بطيء جداً","Because it's too slow"],["لأنه يعمل محلياً ويمكن تجاوزه بـ --no-verify","Because it runs locally and can be skipped with --no-verify"],["لأنه لا يدعم Python","Because it doesn't support Python"]], a:1, e:["الـ Git hooks المحلية قابلة للتجاوز. الفحوصات المهمة يجب أن تتكرر في CI كـ required checks، ويُمنع الوكيل من --no-verify بـ Hook.","Local Git hooks can be bypassed. Important checks must be repeated in CI as required checks, and a hook should stop the agent using --no-verify."]},
+ {q:["ما ميزة Hook من نوع PreToolUse على كتابة «لا تنفذ force push» في التعليمات؟","What does a PreToolUse hook give you over writing \"don't force push\" in the instructions?"], o:[["يعمل في كل مرة بشكل حتمي ويمنع التنفيذ فعلياً","It runs every time, deterministically, and actually blocks execution"],["يجعل الوكيل أذكى","It makes the agent smarter"],["يقلل استهلاك التوكنز","It reduces token usage"]], a:0, e:["التعليمات نص قد ينساه النموذج أو يتجاهله. الـ Hook كود يعمل قبل الأداة، ورمز الخروج 2 يمنعها ويعيد السبب للوكيل.","Instructions are text the model may forget or ignore. A hook is code that runs before the tool, and exit code 2 blocks it and tells the agent why."]},
+ {q:["ثلاثة وكلاء يعدّلون المستودع نفسه في المجلد نفسه. ما المشكلة الأساسية وما الحل؟","Three agents edit the same repository in the same folder. What's the core problem, and the fix?"], o:[["استهلاك الذاكرة؛ الحل جهاز أقوى","Memory use; get a stronger machine"],["تعارض التعديلات واختبارات بلا معنى؛ الحل Git Worktrees","Conflicting edits and meaningless tests; use Git worktrees"],["بطء git؛ الحل حذف التاريخ","Slow git; delete the history"]], a:1, e:["كل worktree مجلد وفرع مستقل يشترك في تاريخ واحد، فيعمل كل وكيل ويختبر دون أن يتأثر بتعديلات الآخرين.","Each worktree is its own folder and branch sharing one history, so each agent works and tests without being affected by the others' edits."]},
+ {q:["أضاف الوكيل مكتبة قديمة فيها ثغرة معروفة (CVE). أي أداة مصممة لاكتشاف ذلك؟","The agent added an old library with a known vulnerability (CVE). Which tool is built to catch that?"], o:[["Trivy","Trivy"],["Ruff","Ruff"],["Beads","Beads"]], a:0, e:["Trivy يفحص الاعتماديات وصور الحاويات مقابل قواعد بيانات الثغرات المعروفة. Ruff للتنسيق وlint، وBeads لإدارة المهام.","Trivy checks dependencies and container images against databases of known vulnerabilities. Ruff is for formatting and lint; Beads is for task management."]},
+ {q:["أي مقياس يعبّر أفضل عن نجاح منظومة AI Coding؟","Which metric best shows an AI coding system is working?"], o:[["عدد الأسطر المكتوبة أسبوعياً","Lines written per week"],["عدد الوكلاء العاملين","Number of agents running"],["نسبة العيوب التي تسرّبت إلى main بعد الدمج","Share of defects that leaked to main after merge"]], a:2, e:["الأسطر والوكلاء ترتفع بسهولة بينما تسوء الجودة. العيوب المتسرّبة تقيس ما يهم فعلاً: هل المنظومة تحمي main؟","Lines and agents go up easily while quality gets worse. Escaped defects measure what matters: does the system protect main?"]}
+];
+
+const SRC=[["Beads","https://github.com/steveyegge/beads"],["OpenHands","https://github.com/All-Hands-AI/OpenHands"],["Maestro","https://github.com/pedramamini/Maestro"],["Semgrep","https://semgrep.dev/"],["SonarQube","https://www.sonarsource.com/products/sonarqube/"],["CodeQL","https://codeql.github.com/"],["Trivy","https://trivy.dev/"],["pre-commit","https://pre-commit.com/"],["CodeRabbit","https://www.coderabbit.ai/"],["Qodo","https://www.qodo.ai/"],["Greptile","https://www.greptile.com/"],["GitHub Actions","https://github.com/features/actions"],["Git Hooks","https://git-scm.com/docs/githooks"],["Claude Code Hooks","https://code.claude.com/docs/en/hooks"],["Codex Hooks","https://developers.openai.com/codex/hooks"],["OpenCode Plugins","https://opencode.ai/docs/plugins/"],["Model Context Protocol","https://modelcontextprotocol.io/"]];
+
+
+/* code blocks + copy */
+function hl(src){return esc(src).split("\n").map(l=>{const m=l.match(/^(\s*)(#|\/\/)(.*)$/);if(m)return `${m[1]}<span class="c">${m[2]}${m[3]}</span>`;return l.replace(/(&quot;[^&]*?&quot;)/g,'<span class="s">$1</span>')}).join("\n")}
+const codeBlock=(id,file,src)=>`<div class="cb"><div class="cb-bar"><span>${esc(file)}</span><button class="cp" type="button" data-copy="${id}">${T(["نسخ","Copy"])}</button></div><pre id="${id}">${hl(src)}</pre></div>`;
+document.addEventListener("click",async e=>{const b=e.target.closest(".cp");if(!b)return;const el=$(b.dataset.copy);if(!el)return;
+  try{await navigator.clipboard.writeText(el.textContent)}catch(_){const t=document.createElement("textarea");t.value=el.textContent;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(x){}t.remove()}
+  b.textContent=T(["تم النسخ","Copied"]);b.classList.add("ok");setTimeout(()=>{b.textContent=T(["نسخ","Copy"]);b.classList.remove("ok")},1400)});
+
+/* ---------- simulator ---------- */
+const SW=900,SH=330;
+const on=Object.fromEntries(GATES.map(g=>[g.id,true]));
+let agents=3,tokens=[],toSpawn=0,spawnT=0,running=false,finished=false,lastT=0;
+const st={merged:0,caught:0,esc:0,by:Object.fromEntries(GATES.map(g=>[g.id,0])),escBy:{}};
+const svg=$("simsvg");
+const belt=190,mainX=56,rx=842,start=800,gx=GATES.map((_,i)=>700-i*130);
+const X=v=>en()?SW-v:v;
+const robs=()=>Array.from({length:agents},(_,i)=>({x:rx,y:agents===1?130:52+(SH-120)*i/(agents-1)}));
+function robot(x,y,s){return `<g transform="translate(${x},${y}) scale(${s})"><path d="M0-24v-10" stroke="var(--ink2)" stroke-width="1.8"/><circle cx="0" cy="-37" r="4" fill="var(--acc)"/><rect x="-19" y="-24" width="38" height="30" rx="7" fill="var(--fill2)" stroke="var(--ink2)" stroke-width="1.6"/><rect x="-12" y="-17" width="24" height="15" rx="3" fill="none" stroke="var(--ink2)" stroke-width="1.2"/><circle cx="-5" cy="-9.5" r="2.6" fill="var(--ok)"/><circle cx="5" cy="-9.5" r="2.6" fill="var(--ok)"/></g>`}
+function drawSim(){
+  let s=`<line x1="0" x2="${SW}" y1="${belt+40}" y2="${belt+40}" stroke="var(--line)"/>`;
+  s+=`<rect x="${Math.min(X(mainX+22),X(start+14))}" y="${belt+4}" width="${start-mainX-8}" height="18" rx="9" fill="var(--fill2)" stroke="var(--line2)" stroke-width="1.4"/>`;
+  s+=`<line class="bl" x1="${X(mainX+30)}" x2="${X(start+6)}" y1="${belt+13}" y2="${belt+13}" stroke="var(--line2)" stroke-width="2" stroke-dasharray="6 10"/>`;
+  for(let x=mainX+40;x<start;x+=40)s+=`<circle cx="${X(x)}" cy="${belt+32}" r="4.5" fill="none" stroke="var(--line2)" stroke-width="1.4"/>`;
+  GATES.forEach((g,i)=>{const x=X(gx[i]),o=on[g.id];
+    s+=`<g class="gate" data-g="${g.id}" role="button" tabindex="0" aria-pressed="${o}" aria-label="${esc(T(g.n))}">`;
+    s+=`<rect x="${x-34}" y="${belt-120}" width="68" height="200" fill="transparent"/>`;
+    if(o)s+=`<rect x="${x-16}" y="${belt-62}" width="32" height="66" fill="var(--acc)" opacity=".12"/>`;
+    s+=`<path class="post" d="M${x-22} ${belt+24}V${belt-62}q0-9 9-9h26q9 0 9 9V${belt+24}" fill="none" stroke="${o?"var(--acc)":"var(--muted)"}" stroke-width="3.2" ${o?"":'stroke-dasharray="4 6"'} stroke-linecap="round"/>`;
+    s+=`<text x="${x}" y="${belt-104}" text-anchor="middle" fill="var(--muted)" font-size="12" font-family="IBM Plex Mono, monospace">${esc(g.short)}</text>`;
+    s+=`<text x="${x}" y="${belt-84}" text-anchor="middle" direction="${en()?"ltr":"rtl"}" fill="${o?"var(--ink)":"var(--muted)"}" font-size="14.5" font-weight="700" font-family="Alexandria, IBM Plex Sans Arabic, sans-serif">${esc(T(g.n))}</text>`;
+    s+=`<text id="gc-${g.id}" x="${x}" y="${belt+68}" text-anchor="middle" fill="${o?"var(--acc-ink)":"var(--muted)"}" font-size="15" font-family="IBM Plex Mono, monospace">${o?"×"+st.by[g.id]:"off"}</text></g>`});
+  s+=`<circle cx="${X(mainX)}" cy="${belt+13}" r="32" fill="none" stroke="${st.esc?"var(--bad)":"var(--ok)"}" stroke-width="2.6"/><text x="${X(mainX)}" y="${belt+18}" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="14" font-family="IBM Plex Mono, monospace">main</text>`;
+  s+=`<text id="mq" x="${X(mainX)}" y="${belt-32}" text-anchor="middle" font-size="14" font-family="IBM Plex Mono, monospace"></text><g id="escd"></g>`;
+  robs().forEach(r=>s+=robot(X(r.x),r.y,1));
+  s+=`<g id="tok"></g>`;
+  svg.innerHTML=s; svg.classList.toggle("run",running); tokens.forEach(t=>t.el=null); stats();
+}
+svg.addEventListener("click",e=>{const g=e.target.closest(".gate");if(!g)return;on[g.dataset.g]=!on[g.dataset.g];drawSim()});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".gate");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();on[g.dataset.g]=!on[g.dataset.g];drawSim();svg.querySelector(`[data-g="${g.dataset.g}"]`).focus()}});
+$("allon").onclick=()=>{GATES.forEach(g=>on[g.id]=true);drawSim()};
+$("alloff").onclick=()=>{GATES.forEach(g=>on[g.id]=false);drawSim()};
+$("agents").oninput=e=>{agents=+e.target.value;$("agv").textContent=agents;drawSim()};
+function pick(){let r=Math.random(),a=0;for(const[k,d]of Object.entries(DEF)){a+=d.p;if(r<a)return k}return null}
+function spawn(){const rb=robs(),r=rb[Math.floor(Math.random()*rb.length)],d=pick();let rej=-1;
+  if(d)for(let i=0;i<GATES.length;i++){const g=GATES[i];if(on[g.id]&&Math.random()<(DEF[d].at[g.id]||0)){rej=i;break}}
+  tokens.push({x:r.x-10,y:r.y+10,ph:0,d,rej,fall:0,done:false})}
+function tick(t){
+  const dt=Math.min(50,t-(lastT||t));lastT=t;const sp=.16*dt;spawnT-=dt;
+  if(toSpawn>0&&spawnT<=0){spawn();toSpawn--;spawnT=850/agents}
+  for(const k of tokens){if(k.done)continue;
+    if(k.ph===0){const dx=start-k.x,dy=belt+2-k.y,dd=Math.hypot(dx,dy);if(dd<sp*1.4){k.x=start;k.y=belt+2;k.ph=1}else{k.x+=dx/dd*sp*1.4;k.y+=dy/dd*sp*1.4}}
+    else if(k.ph===1){k.x-=sp;
+      if(k.rej>=0&&k.x<=gx[k.rej]){k.ph=2;st.caught++;st.by[GATES[k.rej].id]++;const c=svg.querySelector("#gc-"+GATES[k.rej].id);if(c)c.textContent="×"+st.by[GATES[k.rej].id];stats()}
+      else if(k.x<=mainX+30){k.done=true;st.merged++;if(k.d){st.esc++;st.escBy[k.d]=(st.escBy[k.d]||0)+1}stats()}}
+    else{k.fall+=dt;k.y+=sp*.9;if(k.fall>420)k.done=true}
+    if(!k.el){k.el=document.createElementNS("http://www.w3.org/2000/svg","rect");k.el.setAttribute("width",16);k.el.setAttribute("height",12);k.el.setAttribute("rx",2.5);k.el.setAttribute("fill",k.d?DEF[k.d].c:"var(--ink2)");svg.querySelector("#tok").appendChild(k.el)}
+    k.el.setAttribute("x",X(k.x)-8);k.el.setAttribute("y",k.y-6);
+    if(k.ph===2)k.el.setAttribute("opacity",Math.max(0,1-k.fall/420));
+    if(k.done)k.el.remove()}
+  tokens=tokens.filter(k=>!k.done);
+  if(toSpawn>0||tokens.length)requestAnimationFrame(tick);else{running=false;finished=true;svg.classList.remove("run");setRun();stats()}
+}
+function nDef(n){if(en())return n===1?"1 defect":`${n} defects`;return n===1?"عيب واحد":n===2?"عيبان":n<=10?n+" عيوب":n+" عيباً"}
+function setRun(){$("run").textContent=running?T(["يعمل…","Running…"]):finished?T(["دفعة أخرى","Run again"]):T(["شغّل 40 تغييراً","Run 40 changes"]);$("run").disabled=running}
+function stats(){
+  const q=st.merged?Math.round((st.merged-st.esc)/st.merged*100):null;
+  if($("mq")){$("mq").textContent=q===null?"":q+"%";$("mq").setAttribute("fill",st.esc/Math.max(1,st.merged)>.08?"var(--bad)":"var(--ok)");
+    $("escd").innerHTML=Array.from({length:Math.min(st.esc,14)},(_,k)=>`<circle cx="${X(mainX-15+(k%7)*5)}" cy="${belt+56+Math.floor(k/7)*6}" r="2.2" fill="var(--bad)"/>`).join("")}
+  $("sM").textContent=st.merged;$("sC").textContent=st.caught;$("sE").textContent=st.esc;
+  $("q").textContent=q===null?"—":q+"%";$("q").style.color=q===null?"var(--ink)":q<80?"var(--bad)":q<92?"var(--acc-ink)":"var(--ok)";
+  let v;
+  if(!finished)v=T(["شغّل الخط لترى كيف تتعامل البوابات مع مخرجات الوكلاء.","Run the line to see how the gates handle the agents' output."]);
+  else if(!st.esc)v=T(["لم يتسرّب أي عيب. كل بوابة أوقفت نوعاً مختلفاً.","Nothing leaked. Each gate stopped a different kind of defect."]);
+  else{const off=GATES.filter(g=>!on[g.id]).length,top=Object.entries(st.escBy).sort((a,b)=>b[1]-a[1])[0];
+    v=en()?`${nDef(st.esc)} leaked, mostly "${T(DEF[top[0]].n)}".`+(off?` ${off} gate(s) off.`:" Even with every gate on there is a margin; human review still matters.")
+      :`تسرّب ${nDef(st.esc)}، أكثرها «${T(DEF[top[0]].n)}».`+(off?` البوابات المطفأة: ${off}.`:" حتى مع كل البوابات يبقى هامش؛ المراجعة البشرية تبقى مهمة.")}
+  $("verdict").textContent=v;
+}
+$("run").onclick=()=>{if(running)return;st.merged=st.caught=st.esc=0;st.escBy={};GATES.forEach(g=>st.by[g.id]=0);
+  tokens=[];toSpawn=40;spawnT=0;running=true;finished=false;lastT=0;drawSim();setRun();
+  if(reduce){while(toSpawn>0){spawn();toSpawn--}tokens.forEach(k=>{if(k.rej>=0){st.caught++;st.by[GATES[k.rej].id]++}else{st.merged++;if(k.d){st.esc++;st.escBy[k.d]=(st.escBy[k.d]||0)+1}}});tokens=[];running=false;finished=true;drawSim();setRun();return}
+  requestAnimationFrame(tick)};
+function renderLegend(){$("legend").innerHTML=`<span><i style="background:var(--ink2)"></i>${T(["سليم","Clean"])}</span>`+Object.values(DEF).map(d=>`<span><i style="background:${d.c}"></i>${T(d.n)}</span>`).join("")}
+const bcss=document.createElement("style");bcss.textContent="#simsvg.run .bl{animation:bl .6s linear infinite}@keyframes bl{to{stroke-dashoffset:16}}";document.head.appendChild(bcss);
+
+/* ---------- layers ---------- */
+const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function renderFloors(){$("floors").innerHTML=LAYERS.map((l,i)=>`<button type="button" class="fl" data-go="${5+i}"><span class="n">L${i+1}</span><b>${T(l.n)}</b><span>${l.tools.map(t=>t.n).join(" · ")}</span>${ARROW}</button>`).join("")}
+$("floors").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
+const curT=LAYERS.map(()=>0);
+function renderLayer(i){
+  const sec=document.querySelector(`[data-layer="${i}"]`),l=LAYERS[i],t=l.tools[curT[i]];
+  sec.innerHTML=`<div class="top" style="margin-bottom:22px"><h2 class="h">${T(l.n)}</h2><p class="small" style="max-width:80ch">${T(l.intro)}</p></div>
+  <div class="lay"><div class="tabs" role="tablist">${l.tools.map((x,j)=>`<button type="button" class="tab" role="tab" aria-selected="${j===curT[i]}" data-t="${j}">${x.n}<small>${j+1}/${l.tools.length}</small></button>`).join("")}</div>
+  <div class="tool"><div><h3>${t.n}</h3><span class="tag">${T(t.tag)}</span><p>${T(t.d)}</p><dl style="margin:0"><dt>${T(["متى تحتاجها","When you need it"])}</dt><dd>${T(t.w)}</dd></dl><a href="${t.u}" target="_blank" rel="noopener">${t.u.replace(/^https:\/\//,"")}</a></div><div style="--mh:360px">${codeBlock(`lc${i}`,"try it",t.cmd)}</div></div></div>`;
+  sec.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b){curT[i]=+b.dataset.t;renderLayer(i);tb(sec)}};
+  tb(sec);
+}
+
+/* ---------- journey ---------- */
+let js=0;
+function renderJourney(){
+  $("route").innerHTML=STEPS.map((s,i)=>`<button type="button" class="stop ${i<js?"done":""}" ${i===js?'aria-current="step"':""} data-s="${i}"><span class="dot">${i+1}</span><span>${T(s.t)}</span></button>`).join("");
+  const s=STEPS[js];
+  $("jp").innerHTML=`<div><h3>${T(s.h)}</h3><p>${T(s.p)}</p><div class="who">${s.who.map(w=>`<span>${T(w)}</span>`).join("")}</div><p class="warn">${T(s.f)}</p><div class="jn"><button class="btn" type="button" id="jb" ${js===0?"disabled":""}>${T(["السابق","Back"])}</button><button class="btn go" type="button" id="jf" ${js===STEPS.length-1?"disabled":""}>${T(["المحطة التالية","Next station"])}</button></div></div><div>${codeBlock("jc","step "+(js+1),s.c)}</div>`;
+  $("jb").onclick=()=>{js--;renderJourney()};$("jf").onclick=()=>{js++;renderJourney()};
+}
+$("route").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){js=+b.dataset.s;renderJourney()}});
+
+/* ---------- hooks ---------- */
+const log=$("log");
+function line(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function tryCmd(cmd){cmd=cmd.trim();if(!cmd)return;line("ag","agent ▸ Bash: "+cmd);line("hk","  hook PreToolUse → guard.py");
+  const h=RULES.find(([re])=>re.test(cmd));if(h){line("no","  exit 2 · "+h[1]);line("hk","  ↳ reason sent back to the agent")}else line("ok","  exit 0 · allowed")}
+$("pre").innerHTML=PRESETS.map(p=>`<button type="button">${esc(p)}</button>`).join("");
+$("pre").addEventListener("click",e=>{const b=e.target.closest("button");if(b)tryCmd(b.textContent)});
+$("tf").addEventListener("submit",e=>{e.preventDefault();tryCmd($("tin").value);$("tin").value=""});
+line("hk","# guard active: pick a command or type one");tryCmd("pytest -q");tryCmd("git push --force origin main");
+let ht=0;
+function renderH(){$("htabs").innerHTML=HTABS.map((h,i)=>`<button type="button" aria-selected="${i===ht}" data-h="${i}">${h.t}</button>`).join("");$("hcode").innerHTML=codeBlock("hc",HTABS[ht].f,HTABS[ht].c);$("hnote").textContent=T(HTABS[ht].n)}
+$("htabs").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(b){ht=+b.dataset.h;renderH()}});
+
+/* ---------- worktrees ---------- */
+function drawWT(){
+  const W=520,cx=W/2,n=[["shop-auth","agent/auth"],["shop-search","agent/search"],["shop-tests","agent/tests"]];
+  let s=`<rect class="bx" x="${cx-95}" y="20" width="190" height="64" rx="4"/><text x="${cx}" y="48" text-anchor="middle">shop/.git</text><text class="t3" x="${cx}" y="70" text-anchor="middle" direction="${en()?"ltr":"rtl"}">${T(["تاريخ واحد مشترك","one shared history"])}</text>`;
+  n.forEach((w,i)=>{const x=90+i*170;
+    s+=`<path class="ln" d="M${cx} 84 C ${cx} 140, ${x} 150, ${x} 196"/><rect class="bx ${i===0?"a":""}" x="${x-78}" y="196" width="156" height="68" rx="4"/><text x="${x}" y="225" text-anchor="middle">../${w[0]}</text><text class="t2" x="${x}" y="249" text-anchor="middle">${w[1]}</text>`+robot(x,330,.95)});
+  $("wtsvg").innerHTML=s;
+}
+
+/* ---------- generator ---------- */
+const sel=store.get("sf-gen",Object.fromEntries(OPTS.map(o=>[o.id,o.def])));
+function renderOpts(){$("opts").innerHTML=OPTS.map(o=>`<label class="opt" title="${esc(T(o.s))}"><input type="checkbox" id="o-${o.id}" ${sel[o.id]?"checked":""}>${T(o.b)}</label>`).join("")}
+$("opts").addEventListener("change",e=>{sel[e.target.id.slice(2)]=e.target.checked;store.set("sf-gen",sel);renderGen()});
+
+/* ---------- skills ---------- */
+const lv=store.get("sf-skills",[2,1,2,1,3,2,1,2,2,1]);
+function renderRows(){$("rows").innerHTML=SK.map((s,i)=>`<div class="row"><label for="k${i}" title="${esc(T(s.d))}">${s.n}</label><input type="range" id="k${i}" min="0" max="4" value="${lv[i]}" aria-valuetext="${T(LV[lv[i]])}"><output id="ko${i}">${T(LV[lv[i]])}</output></div>`).join("")}
+$("rows").addEventListener("input",e=>{const i=+e.target.id.slice(1);lv[i]=+e.target.value;$("ko"+i).textContent=T(LV[lv[i]]);store.set("sf-skills",lv);drawRadar();renderFocus()});
+function drawRadar(){
+  const cx=200,cy=165,R=108,n=SK.length,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+  let s="";for(let k=1;k<=4;k++)s+=`<polygon class="rg" points="${SK.map((_,i)=>pt(i,R*k/4).join(",")).join(" ")}"/>`;
+  SK.forEach((_,i)=>{const[x,y]=pt(i,R);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`});
+  s+=`<polygon class="rp" points="${SK.map((_,i)=>pt(i,Math.max(.06,lv[i]/4)*R).join(",")).join(" ")}"/>`;
+  SK.forEach((k,i)=>{const[x,y]=pt(i,Math.max(.06,lv[i]/4)*R);s+=`<circle cx="${x}" cy="${y}" r="4" fill="var(--acc)"/>`;
+    const[lx,ly]=pt(i,R+16),a=Math.cos(-Math.PI/2+i*2*Math.PI/n),an=Math.abs(a)<.2?"middle":a>0?"start":"end",w=k.n.split(" ");
+    s+=`<text x="${lx}" y="${ly-(w.length-1)*6+4}" text-anchor="${an}" direction="ltr">${w.map((x,j)=>`<tspan x="${lx}" dy="${j?13:0}">${esc(x)}</tspan>`).join("")}</text>`});
+  $("radar").innerHTML=s;
+}
+function renderFocus(){$("focus").innerHTML=SK.map((s,i)=>({s,i,v:lv[i]})).sort((a,b)=>a.v-b.v||a.i-b.i).slice(0,3).map(x=>`<li><b class="mono">${x.s.n}</b>: ${T(x.s.t)}</li>`).join("")}
+
+/* ---------- roadmap ---------- */
+const done=store.get("sf-road",{});
+function renderWeeks(){$("weeks").innerHTML=WEEKS.map((w,i)=>`<div class="box week"><span class="w">${T(["الأسبوع","Week"])} ${i+1}</span><h3>${T(w.h)}</h3>${w.items.map((it,j)=>`<label class="chk"><input type="checkbox" id="r${i}-${j}" ${done[`r${i}-${j}`]?"checked":""}><span>${T(it)}</span></label>`).join("")}</div>`).join("");prog()}
+function prog(){const all=WEEKS.reduce((a,w)=>a+w.items.length,0),c=Object.values(done).filter(Boolean).length;$("pbar").style.width=c/all*100+"%";$("progt").textContent=en()?`${c} of ${all} steps done`:`أنجزت ${c} من ${all} خطوة`}
+$("weeks").addEventListener("change",e=>{done[e.target.id]=e.target.checked;store.set("sf-road",done);prog()});
+
+/* ---------- quiz ---------- */
+const qa={};let qi=0;
+function renderQuiz(){
+  const x=QZ[qi],ans=qa[qi];
+  $("qq").innerHTML=`<p class="small">${T(["السؤال","Question"])} \u2066${qi+1} / ${QZ.length}\u2069</p><h3>${T(x.q)}</h3><div class="ch">${x.o.map((o,j)=>`<button type="button" data-o="${j}" ${ans!==undefined?"disabled":""} class="${ans===undefined?"":j===x.a?"right":j===ans?"wrong":""}">${esc(T(o))}</button>`).join("")}</div>${ans===undefined?"":`<p class="ex">${ans===x.a?T(["صحيح. ","Correct. "]):T(["ليس تماماً. ","Not quite. "])}${T(x.e)}</p>`}`;
+  const n=Object.keys(qa).length,c=Object.entries(qa).filter(([i,j])=>QZ[i].a===j).length;
+  $("qside").innerHTML=`<div class="qdots">${QZ.map((_,i)=>`<button type="button" data-q="${i}" class="${i===qi?"cur ":""}${qa[i]===undefined?"":qa[i]===QZ[i].a?"r":"w"}">${i+1}</button>`).join("")}</div><div><p class="small">${T(["النتيجة","Score"])}</p><p class="score">\u2066${c} / ${QZ.length}\u2069</p></div>${ans!==undefined&&qi<QZ.length-1?`<button class="btn go" type="button" data-q="${qi+1}">${T(["السؤال التالي","Next question"])}</button>`:""}${n===QZ.length?`<p class="small">${T(["أكملت الاختبار.","Quiz complete."])}</p>`:""}`;
+}
+$("qq").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b||qa[qi]!==undefined)return;qa[qi]=+b.dataset.o;renderQuiz()});
+$("qside").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){qi=+b.dataset.q;renderQuiz()}});
+
+$("src").innerHTML=SRC.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("");
+
+/* ---------- deck engine ---------- */
+const stage=$("stage"),vp=$("vp"),slides=[...stage.querySelectorAll(":scope>.slide")],N=slides.length;
+let cur=0;const pad=n=>String(n).padStart(2,"0");
+function tb(s){s.querySelector(":scope>.tb")?.remove();const i=slides.indexOf(s),[a,b]=(s.dataset.sec||"|").split("|");const d=document.createElement("div");d.className="tb";d.innerHTML=`<span>Software Factory</span><span class="sec">${esc(en()?b:a)}</span><span>SHEET ${pad(i+1)}/${pad(N)}</span>`;s.appendChild(d)}
+function fit(){const fs=!!document.fullscreenElement,ui=fs?0:64,g=innerWidth<640?10:24;vp.style.bottom=ui+"px";stage.style.setProperty("--s",Math.max(.1,Math.min((innerWidth-g*2)/1280,(innerHeight-ui-g*2)/720)))}
+addEventListener("resize",fit);document.addEventListener("fullscreenchange",fit);
+function go(i){i=Math.max(0,Math.min(N-1,i));slides.forEach((s,k)=>{s.classList.toggle("on",k===i);s.classList.toggle("past",k<i);s.toggleAttribute("inert",k!==i);s.setAttribute("aria-hidden",String(k!==i))});
+  cur=i;$("cnt").textContent=`${pad(i+1)} / ${pad(N)}`;$("prog").style.transform=`scaleX(${(i+1)/N})`;
+  if(location.hash!=="#"+(i+1))history.replaceState(null,"","#"+(i+1));$("prev").disabled=i===0;$("next").disabled=i===N-1}
+const next=()=>go(cur+1),prev=()=>go(cur-1);
+addEventListener("hashchange",()=>{const n=parseInt(location.hash.slice(1),10);if(n&&n-1!==cur)go(n-1)});
+$("prev").onclick=prev;$("next").onclick=next;
+/* overview */
+let built=false;const ov=$("ov"),th=$("thumbs");
+function buildOv(){th.innerHTML="";slides.forEach((s,i)=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.className="th";b.setAttribute("aria-label",String(i+1));
+  const c=s.cloneNode(true);c.classList.remove("past");c.classList.add("on");c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));c.removeAttribute("aria-hidden");c.setAttribute("inert","");b.appendChild(c);
+  const n=document.createElement("span");n.className="num";n.textContent=pad(i+1);b.appendChild(n);b.onclick=()=>{go(i);ovT(false)};li.appendChild(b);th.appendChild(li)});built=true}
+function ovT(f){const sh=f??ov.hidden;if(sh&&!built)buildOv();ov.hidden=!sh;if(sh){const t=th.querySelector(".th");if(t)th.style.setProperty("--ts",t.clientWidth/1280);const it=th.querySelectorAll(".th");it.forEach((t,k)=>t.classList.toggle("cur",k===cur));it[cur].focus();it[cur].scrollIntoView({block:"center"})}}
+$("bOv").onclick=()=>ovT();
+addEventListener("resize",()=>{if(!ov.hidden){const t=th.querySelector(".th");if(t)th.style.setProperty("--ts",t.clientWidth/1280)}});
+/* fullscreen */
+const fsT=()=>{if(!document.fullscreenElement)root.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()};$("bFs").onclick=fsT;
+let ut;document.addEventListener("mousemove",()=>{if(!document.fullscreenElement)return;document.body.classList.add("show");clearTimeout(ut);ut=setTimeout(()=>document.body.classList.remove("show"),1600)});
+/* theme */
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+let theme=store.get("sf-theme","dark");
+function setTheme(t){theme=t;root.dataset.theme=t;store.set("sf-theme",t);$("bTheme").innerHTML=t==="dark"?SUN:MOON;$("bTheme").setAttribute("aria-label",t==="dark"?T(["الوضع النهاري (T)","Day mode (T)"]):T(["الوضع الليلي (T)","Night mode (T)"]));$("bTheme").title=$("bTheme").getAttribute("aria-label");built=false}
+$("bTheme").onclick=()=>setTheme(theme==="dark"?"light":"dark");
+/* language */
+function swapStatic(){document.querySelectorAll("[data-en]").forEach(el=>{if(el._ar===undefined)el._ar=el.innerHTML;el.innerHTML=en()?el.dataset.en:el._ar})}
+function renderAll(){renderLegend();setRun();drawSim();renderFloors();LAYERS.forEach((_,i)=>renderLayer(i));renderJourney();renderH();drawWT();renderOpts();renderGen();renderRows();drawRadar();renderFocus();renderWeeks();renderQuiz();
+  document.querySelectorAll("#wtc").forEach(()=>{});slides.forEach(tb);document.querySelectorAll('.cp[data-copy="wtc"]').forEach(b=>b.textContent=T(["نسخ","Copy"]))}
+function setLang(l){lang=l;root.lang=l;root.dir=l==="en"?"ltr":"rtl";swapStatic();document.title=T(["مصنع البرمجيات","Software Factory"]);
+  $("bLang").textContent=l==="en"?"ع":"EN";$("bLang").setAttribute("aria-label",l==="en"?"العربية (L)":"English (L)");$("bLang").title=$("bLang").getAttribute("aria-label");
+  $("prev").setAttribute("aria-label",T(["السابق","Previous"]));$("next").setAttribute("aria-label",T(["التالي","Next"]));
+  store.set("sf-lang",l);renderAll();setTheme(theme);built=false}
+$("bLang").onclick=()=>setLang(en()?"ar":"en");
+/* keys, clicks, swipe */
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;const k=e.key;
+  if(k==="Escape"&&!ov.hidden){ovT(false);return}
+  if(k==="o"||k==="O"){e.preventDefault();ovT();return}if(!ov.hidden)return;
+  const fwd=en()?"ArrowRight":"ArrowLeft",back=en()?"ArrowLeft":"ArrowRight";
+  if(k===fwd||k==="PageDown"||k==="ArrowDown"){e.preventDefault();next()}
+  else if(k===back||k==="PageUp"||k==="ArrowUp"){e.preventDefault();prev()}
+  else if(k===" "&&tg!=="BUTTON"){e.preventDefault();e.shiftKey?prev():next()}
+  else if(k==="Home"){go(0)}else if(k==="End"){go(N-1)}
+  else if(k==="f"||k==="F"){fsT()}else if(k==="t"||k==="T"){setTheme(theme==="dark"?"light":"dark")}else if(k==="l"||k==="L"){setLang(en()?"ar":"en")}});
+let tx=0,ty=0,trk=false;
+vp.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest("pre,.log,input,svg")){trk=false;return}trk=true;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+vp.addEventListener("touchend",e=>{if(!trk)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){const fwd=en()?dx<0:dx>0;fwd?next():prev()}},{passive:true});
+
+setTheme(theme);setLang(store.get("sf-lang","ar"));fit();
+const h0=parseInt(location.hash.slice(1),10);go(h0?h0-1:0);
+window.__sf={slides};
+}
+</script>
+</body>
+</html>

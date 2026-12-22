@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رادار المطوّر</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#16181d;--muted:#6b7280;--accent:#2563eb;--on-accent:#fff;--soft:#2563eb1a;--border:#e6e8ec;--chip:#eef0f3;--shadow:0 1px 2px #0000000d,0 4px 14px #00000008}
+[data-theme=dark]{--bg:#0e1014;--card:#171a20;--text:#e9ebef;--muted:#9097a3;--accent:#6ea8ff;--on-accent:#0b1220;--soft:#6ea8ff22;--border:#262a33;--chip:#21252d;--shadow:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:780px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.head{display:flex;align-items:center;gap:8px;padding:12px 0 4px}
+.head h1{font-size:1.2rem;margin:0;flex:1}
+.head small{display:block;font-size:.78rem;color:var(--muted);font-weight:400}
+.icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:1.05rem}
+.icon.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px}
+.search,select{padding:8px 11px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:.9rem}
+.search{flex:1 1 170px;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 12px;font:inherit;font-size:.88rem;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--soft);color:var(--accent);font-weight:600}
+[hidden]{display:none!important}
+.status{font-size:.8rem;color:var(--muted);padding:10px 2px 8px}
+main{padding-bottom:140px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 14px 8px;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--soft)}
+.card.read .title{color:var(--muted);font-weight:500}
+.top{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.badge{padding:2px 8px;border-radius:6px;font-weight:700;font-size:.72rem}
+.discuss{margin-inline-start:auto;color:var(--accent);text-decoration:none}
+.title{display:block;color:var(--text);text-decoration:none;font-weight:650;font-size:1rem;word-break:break-word}
+.desc{margin:4px 0 0;color:var(--muted);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.foot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.stats{flex:1;font-size:.8rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.acts{display:flex;gap:2px}
+.act{width:36px;height:36px;border:0;background:none;border-radius:10px;color:var(--muted);cursor:pointer;font-size:1.05rem;display:grid;place-items:center}
+.act:hover{background:var(--chip);color:var(--text)}
+.act.on{color:var(--accent)}
+.sk{height:120px;border-radius:16px;margin-bottom:10px;border:1px solid var(--border);background:linear-gradient(90deg,var(--card) 25%,var(--chip) 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;color:var(--muted);padding:50px 10px}
+.empty b{display:block;font-size:2.2rem;margin-bottom:8px}
+.empty .btn{margin-top:14px}
+.dock{position:fixed;inset-inline:0;bottom:0;z-index:6;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border)}
+.dock-in{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.dock-info{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.dock-btns{display:flex;gap:8px}
+.btn{padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer}
+.btn.primary{flex:1;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-size:.8rem;cursor:pointer;padding:0}
+#toast{position:fixed;bottom:140px;left:50%;transform:translate(-50%,10px);background:var(--text);color:var(--bg);padding:9px 18px;border-radius:20px;font-size:.88rem;opacity:0;transition:.25s;pointer-events:none;z-index:9;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="head">
+      <h1>رادار المطوّر<small>أدوات ومشاريع مفتوحة المصدر</small></h1>
+      <button class="icon" id="theme" title="الوضع الليلي">🌙</button>
+      <button class="icon" id="refresh" title="تحديث">↻</button>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="filters">
+      <input id="q" class="search" type="search" placeholder="ابحث في النتائج...">
+      <div class="seg" id="range">
+        <button data-v="1">يوم</button><button data-v="7">أسبوع</button><button data-v="30">شهر</button>
+      </div>
+      <select id="lang" title="لغة البرمجة">
+        <option value="">كل اللغات</option>
+        <option>Python</option><option>JavaScript</option><option>TypeScript</option><option>Rust</option>
+        <option>Go</option><option>Java</option><option>Kotlin</option><option>C#</option><option>C++</option>
+        <option>PHP</option><option>Swift</option><option>Dart</option><option>Shell</option>
+      </select>
+      <select id="topic" title="المجال">
+        <option value="">كل المجالات</option>
+        <option value="cli">أدوات الطرفية</option>
+        <option value="developer-tools">أدوات المطورين</option>
+        <option value="llm">ذكاء اصطناعي</option>
+        <option value="self-hosted">استضافة ذاتية</option>
+        <option value="devops">DevOps</option>
+        <option value="database">قواعد البيانات</option>
+        <option value="security">الأمن</option>
+      </select>
+      <select id="tag" title="الوسم">
+        <option value="opensource">مصادر مفتوحة</option>
+        <option value="tools">أدوات</option>
+        <option value="productivity">إنتاجية</option>
+        <option value="ai">ذكاء اصطناعي</option>
+        <option value="webdev">ويب</option>
+        <option value="devops">DevOps</option>
+      </select>
+      <select id="style" title="نوع التلخيص">
+        <option value="short">تلخيص مختصر</option>
+        <option value="detail">تلخيص مفصّل</option>
+        <option value="pick">المفيد فقط</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="status" id="status"></div>
+  <main id="list"></main>
+</div>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="dock-info"><span id="dockInfo"></span><button class="link" id="clearSel" hidden>إلغاء التحديد</button></div>
+    <div class="dock-btns">
+      <button class="btn primary" id="bShare">✨ لخّص بالذكاء الاصطناعي</button>
+      <button class="btn" id="bCopy">نسخ</button>
+      <button class="btn" id="bDeep">DeepSeek</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const TTL = 20 * 60 * 1000;
+const S = Object.assign({ src: 'all', range: 7, lang: '', topic: '', tag: 'opensource', style: 'short' }, LS.get('dn_state', {}));
+let q = '', loaded = [], meta = { t: 0, failed: [] }, reqId = 0;
+let saved = LS.get('dn_saved', {});
+let readSet = new Set(LS.get('dn_read', []));
+const sel = new Set(), itemMap = new Map();
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clip = (s, n) => (s = String(s || '').replace(/\s+/g, ' ').trim()).length > n ? s.slice(0, n) + '…' : s;
+const fmt = n => n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n ?? 0);
+const since = () => Date.now() - S.range * 864e5;
+function ago(d) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4));
+  if (m < 1) return 'الآن';
+  if (m < 60) return `قبل ${m} د`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `قبل ${h} س` : `قبل ${Math.round(h / 24)} يوم`;
+}
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (r.status === 403 || r.status === 429) throw new Error('تجاوزت حدّ الطلبات، انتظر دقيقة');
+  if (!r.ok) throw new Error(`تعذّر الجلب (${r.status})`);
+  return r.json();
+}
+function hnMap(j) {
+  return j.hits.map(x => {
+    const disc = `https://news.ycombinator.com/item?id=${x.objectID}`;
+    let host = ''; try { host = x.url ? new URL(x.url).hostname.replace('www.', '') : ''; } catch {}
+    return { id: 'hn' + x.objectID, title: x.title, url: x.url || disc, discuss: x.url ? disc : '', desc: host,
+      stats: [`▲ ${fmt(x.points)}`, `💬 ${fmt(x.num_comments)}`], date: x.created_at, score: x.points };
+  }).sort((a, b) => b.score - a.score);
+}
+
+const SOURCES = {
+  github: { name: 'GitHub', color: '#7c8591', async fetch() {
+    let qs = `created:>${new Date(since()).toISOString().slice(0, 10)} stars:>3`;
+    if (S.lang) qs += ` language:"${S.lang}"`;
+    if (S.topic) qs += ` topic:${S.topic}`;
+    const j = await getJSON(`https://api.github.com/search/repositories?q=${encodeURIComponent(qs)}&sort=stars&order=desc&per_page=30`);
+    return j.items.map(x => ({ id: 'gh' + x.id, title: x.full_name, url: x.html_url, desc: x.description || '',
+      stats: [`⭐ ${fmt(x.stargazers_count)}`, x.language].filter(Boolean), date: x.created_at }));
+  }},
+  hn_show: { name: 'Show HN', color: '#f26522', async fetch() {
+    const f = encodeURIComponent(`created_at_i>${Math.floor(since() / 1000)},points>3`);
+    return hnMap(await getJSON(`https://hn.algolia.com/api/v1/search?tags=show_hn&numericFilters=${f}&hitsPerPage=30`));
+  }},
+  hn_top: { name: 'HN', color: '#e8590c', async fetch() {
+    const f = encodeURIComponent(`created_at_i>${Math.floor(since() / 1000)},points>100`);
+    return hnMap(await getJSON(`https://hn.algolia.com/api/v1/search?tags=story&numericFilters=${f}&hitsPerPage=30`));
+  }},
+  devto: { name: 'DEV', color: '#5b6cf0', async fetch() {
+    const j = await getJSON(`https://dev.to/api/articles?tag=${encodeURIComponent(S.tag)}&top=${S.range}&per_page=30`);
+    return j.map(x => ({ id: 'dv' + x.id, title: x.title, url: x.url, desc: x.description || '',
+      stats: [`❤ ${fmt(x.public_reactions_count)}`, `💬 ${fmt(x.comments_count)}`, x.user?.name].filter(Boolean), date: x.published_at }));
+  }},
+  reddit: { name: 'Reddit', color: '#ff4500', async fetch() {
+    const t = S.range <= 1 ? 'day' : S.range <= 7 ? 'week' : 'month';
+    const j = await getJSON(`https://www.reddit.com/r/opensource+commandline+selfhosted+coolgithubprojects/top.json?t=${t}&limit=30&raw_json=1`);
+    return j.data.children.map(({ data: d }) => {
+      const disc = 'https://www.reddit.com' + d.permalink;
+      const ext = d.url_overridden_by_dest && !d.is_self && !d.is_gallery ? d.url_overridden_by_dest : '';
+      return { id: 'rd' + d.id, title: d.title, url: ext || disc, discuss: ext ? disc : '', desc: clip(d.selftext, 220),
+        stats: [`▲ ${fmt(d.score)}`, `💬 ${fmt(d.num_comments)}`, 'r/' + d.subreddit], date: d.created_utc * 1000 };
+    });
+  }}
+};
+const ALL = ['github', 'hn_show', 'devto', 'reddit', 'hn_top'];
+const TABS = [['all', 'الكل'], ['github', 'GitHub'], ['hn_show', 'Show HN'], ['hn_top', 'الأبرز في HN'], ['devto', 'DEV.to'], ['reddit', 'Reddit'], ['saved', '★ المحفوظات']];
+
+const PROMPTS = {
+  short: 'لخّص لي بالعربية وباختصار أهم هذه الأدوات والمشاريع: سطر واحد لكل مشروع يوضح فائدته، ثم اختر أفضل 3 تستحق التجربة لمطوّر برمجيات محترف.',
+  detail: 'حلّل لي بالعربية هذه الأدوات والمشاريع: لكل واحد اذكر ماذا يفعل، ولمن يناسب، وبدائله المعروفة، وهل يستحق التجربة. رتّبها حسب الأهمية لمطوّر برمجيات محترف.',
+  pick: 'من هذه القائمة اختر لي بالعربية الأدوات التي تحسّن إنتاجية المطوّر فعلاً وتجاهل الباقي. لكل أداة اذكر فائدتها وكيف أبدأ بها في خطوة أو خطوتين.'
+};
+const itemLine = (i, n) => `${n ? n + '. ' : ''}${i.title}${i.desc ? ' — ' + clip(i.desc, 220) : ''}\n${i.url}`;
+const buildText = items => PROMPTS[S.style] + '\n\n' + items.map((i, k) => itemLine(i, items.length > 1 ? k + 1 : 0)).join('\n\n');
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function copyText(text, msg = 'تم النسخ') {
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove();
+  };
+  const p = navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).catch(fallback) : Promise.resolve(fallback());
+  return p.then(() => toast(msg));
+}
+async function shareText(text) {
+  if (navigator.share) {
+    try { await navigator.share({ title: 'رادار المطوّر', text }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  copyText(text, 'المشاركة غير مدعومة هنا، تم النسخ');
+}
+
+/* ---------- data ---------- */
+const cacheKey = s => s + '|' + S.range + (s === 'github' ? '|' + S.lang + '|' + S.topic : s === 'devto' ? '|' + S.tag : '');
+async function getSource(s, force) {
+  const k = 'dn_c_' + cacheKey(s), c = LS.get(k, null);
+  if (!force && c && Date.now() - c.t < TTL) return c;
+  const items = (await SOURCES[s].fetch()).map(i => ({ ...i, src: s }));
+  const v = { t: Date.now(), items }; LS.set(k, v); return v;
+}
+function roundRobin(lists) {
+  const out = [], seen = new Set(), max = Math.max(...lists.map(l => l.length));
+  for (let i = 0; i < max; i++) for (const l of lists) {
+    const it = l[i]; if (it && !seen.has(it.url)) { seen.add(it.url); out.push(it); }
+  }
+  return out;
+}
+async function load(force = false) {
+  const id = ++reqId; sel.clear();
+  if (S.src === 'saved') {
+    loaded = Object.values(saved).sort((a, b) => b.savedAt - a.savedAt); meta = { t: 0, failed: [] }; render(); return;
+  }
+  $('#list').innerHTML = '<div class="sk"></div>'.repeat(5); $('#status').textContent = 'جارٍ التحميل...';
+  $('#refresh').classList.add('spin');
+  const srcs = S.src === 'all' ? ALL : [S.src];
+  const res = await Promise.allSettled(srcs.map(s => getSource(s, force)));
+  if (id !== reqId) return;
+  $('#refresh').classList.remove('spin');
+  const ok = res.filter(r => r.status === 'fulfilled').map(r => r.value);
+  if (!ok.length) {
+    loaded = []; meta = { t: 0, failed: srcs };
+    $('#status').textContent = '';
+    $('#list').innerHTML = `<div class="empty"><b>📡</b>${esc(res[0].reason?.message || 'تعذّر الجلب')}<br>تأكد من اتصال الإنترنت<br><button class="btn" onclick="load(true)">إعادة المحاولة</button></div>`;
+    updateDock(); return;
+  }
+  loaded = S.src === 'all' ? roundRobin(ok.map(v => v.items)) : ok[0].items;
+  meta = { t: Math.min(...ok.map(v => v.t)), failed: srcs.filter((s, i) => res[i].status === 'rejected') };
+  render();
+}
+
+/* ---------- ui ---------- */
+const visible = () => { const t = q.trim().toLowerCase(); return t ? loaded.filter(i => (i.title + ' ' + i.desc).toLowerCase().includes(t)) : loaded; };
+function card(i) {
+  const s = SOURCES[i.src] || SOURCES.github, on = sel.has(i.id), sv = !!saved[i.id];
+  return `<article class="card${readSet.has(i.id) ? ' read' : ''}${on ? ' sel' : ''}" data-id="${esc(i.id)}">
+    <div class="top"><span class="badge" style="color:${s.color};background:${s.color}22">${s.name}</span><span>${ago(i.date)}</span>
+      ${i.discuss ? `<a class="discuss" href="${esc(i.discuss)}" target="_blank" rel="noopener noreferrer">النقاش ←</a>` : ''}</div>
+    <a class="title" dir="auto" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer" data-act="open">${esc(i.title)}</a>
+    ${i.desc ? `<p class="desc" dir="auto">${esc(i.desc)}</p>` : ''}
+    <div class="foot"><div class="stats">${i.stats.map(x => `<span>${esc(x)}</span>`).join('')}</div>
+      <div class="acts">
+        <button class="act${on ? ' on' : ''}" data-act="sel" title="تحديد للتلخيص">${on ? '☑' : '☐'}</button>
+        <button class="act${sv ? ' on' : ''}" data-act="save" title="حفظ">${sv ? '★' : '☆'}</button>
+        <button class="act" data-act="copy" title="نسخ">⧉</button>
+        <button class="act" data-act="share" title="مشاركة للتلخيص">⤴</button>
+      </div></div></article>`;
+}
+function render() {
+  loaded.forEach(i => itemMap.set(i.id, i));
+  const list = visible();
+  if (!list.length) {
+    $('#list').innerHTML = S.src === 'saved' && !q
+      ? '<div class="empty"><b>☆</b>لا توجد عناصر محفوظة بعد<br>اضغط النجمة على أي عنصر لحفظه هنا</div>'
+      : '<div class="empty"><b>🔍</b>لا توجد نتائج</div>';
+  } else $('#list').innerHTML = list.map(card).join('');
+  const parts = [`${list.length} عنصر`];
+  if (meta.t) parts.push('محدّث ' + ago(meta.t));
+  if (meta.failed.length) parts.push('تعذّر: ' + meta.failed.map(s => SOURCES[s].name).join('، '));
+  $('#status').textContent = parts.join(' · ');
+  updateDock();
+}
+function updateDock() {
+  $('#dockInfo').textContent = sel.size ? `العناصر المحددة: ${sel.size}` : `كل العناصر الظاهرة: ${visible().length} — أو حدّد عناصر بـ ☐`;
+  $('#clearSel').hidden = !sel.size;
+}
+const targets = () => sel.size ? [...sel].map(id => itemMap.get(id)).filter(Boolean) : visible();
+function guard() { const t = targets(); if (!t.length) { toast('لا يوجد محتوى بعد'); return null; } return t; }
+function syncControls() {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.src === S.src));
+  document.querySelectorAll('#range button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.range));
+  $('#range').hidden = S.src === 'saved';
+  $('#lang').hidden = $('#topic').hidden = S.src !== 'github';
+  $('#tag').hidden = S.src !== 'devto';
+  ['lang', 'topic', 'tag', 'style'].forEach(k => $('#' + k).value = S[k]);
+}
+function setState(patch, reload = true) {
+  Object.assign(S, patch); LS.set('dn_state', S); syncControls(); if (reload) load();
+}
+function applyTheme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? '☀️' : '🌙'; LS.set('dn_theme', t); }
+
+$('#tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab" data-src="${k}">${n}</button>`).join('');
+$('#tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b || b.dataset.src === S.src) return; window.scrollTo({ top: 0 }); setState({ src: b.dataset.src }); };
+$('#range').onclick = e => { const b = e.target.closest('button'); if (b) setState({ range: +b.dataset.v }); };
+['lang', 'topic', 'tag'].forEach(k => $('#' + k).onchange = e => setState({ [k]: e.target.value }));
+$('#style').onchange = e => setState({ style: e.target.value }, false);
+let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value; render(); }, 150); };
+$('#refresh').onclick = () => load(true);
+$('#theme').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('#clearSel').onclick = () => { sel.clear(); render(); };
+
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const c = b.closest('.card'), id = c.dataset.id, it = itemMap.get(id);
+  switch (b.dataset.act) {
+    case 'open':
+      readSet.add(id); LS.set('dn_read', [...readSet].slice(-800)); c.classList.add('read'); break;
+    case 'sel':
+      sel.has(id) ? sel.delete(id) : sel.add(id);
+      c.classList.toggle('sel', sel.has(id)); b.classList.toggle('on', sel.has(id)); b.textContent = sel.has(id) ? '☑' : '☐';
+      updateDock(); break;
+    case 'save':
+      if (saved[id]) { delete saved[id]; toast('أُزيل من المحفوظات'); }
+      else { saved[id] = { ...it, savedAt: Date.now() }; toast('تم الحفظ ★'); }
+      LS.set('dn_saved', saved);
+      if (S.src === 'saved') { loaded = loaded.filter(x => saved[x.id]); sel.delete(id); render(); }
+      else { b.classList.toggle('on', !!saved[id]); b.textContent = saved[id] ? '★' : '☆'; }
+      break;
+    case 'copy': copyText(itemLine(it)); break;
+    case 'share': shareText(buildText([it])); break;
+  }
+});
+$('#bShare').onclick = () => { const t = guard(); if (t) shareText(buildText(t)); };
+$('#bCopy').onclick = () => { const t = guard(); if (t) copyText(buildText(t)); };
+$('#bDeep').onclick = () => {
+  const t = guard(); if (!t) return;
+  copyText(buildText(t), 'تم النسخ، الصقه في DeepSeek');
+  window.open('https://chat.deepseek.com/', '_blank', 'noopener');
+};
+
+applyTheme(LS.get('dn_theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+syncControls();
+load();
+</script>
+</body>
+</html>

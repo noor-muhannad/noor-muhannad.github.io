@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomy of Ransomware</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,400&family=Manrope:wght@400;500;700&family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, editorial, unhurried — a luxury product film about a violent subject.
+   IDEA: a scroll-scrubbed commercial; the reader's scroll wheel plays the attack forward and back.
+   PICTURE: one particle "data core" breached, spread into a network, snapped into a padlock, swept clean into a shield.
+   COLOUR/TYPE: deep navy night, pale periwinkle particles, rose for infection, light lilac for recovery; Bodoni Moda + Manrope / Reem Kufi + Tajawal.
+   LAYOUT: split stage (copy 40 / film 60) pinned for five chapters, a ruled defences table, a quiet close; mirrors in Arabic. */
+:root{color-scheme:dark;
+  --bg:#0a1230;--panel:#0d1638;--stage:#111d4a;--ink:#ecebff;--soft:#a8acd8;--line:#26316a;
+  --dot:#9fb2f4;--ember:#ff5d7d;--brass:#cdb6ff;--lilac:#c8b6ff;--arch:#1c2a6b;--quarter:#16225a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+:lang(ar) body,body:lang(ar){font-family:Tajawal,system-ui,sans-serif;font-size:17px}
+a{color:inherit}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:20px;padding:18px max(4vw,16px);pointer-events:none;transition:background .3s}
+header>*{pointer-events:auto}
+header.solid{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{text-decoration:none;line-height:1.1}
+.logo b{display:block;font:700 19px "Bodoni Moda",serif;letter-spacing:.04em}
+.logo i{font:italic 400 13px "Bodoni Moda",serif;color:var(--soft)}
+:lang(ar) .logo i{font:400 13px Tajawal,sans-serif}
+nav{display:flex;gap:26px;margin-inline:auto;font-size:13.5px;flex-wrap:wrap}
+:lang(ar) nav{font-size:15px}
+nav a{text-decoration:none;color:var(--soft);padding:6px 0;background:linear-gradient(var(--lilac),var(--lilac)) 0 100%/0 1px no-repeat;transition:background-size .35s,color .2s}
+:lang(ar) nav a{background-position:100% 100%}
+nav a:hover{color:var(--ink);background-size:100% 1px}
+.tools{display:flex;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border-radius:99px;background:var(--lilac);color:#0a1230;text-decoration:none;font:inherit;font-size:14px;font-weight:700;border:0;cursor:pointer}
+.lang{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,var(--stage) 70%,transparent);color:var(--ink);font:700 14px Tajawal,Manrope,sans-serif;cursor:pointer;transition:border-color .2s}
+.lang:hover{border-color:var(--lilac)}
+.circ{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);text-decoration:none;font-size:18px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+
+.story{position:relative;height:620vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:40% 60%;overflow:hidden}
+.copy{position:relative;background:var(--panel);z-index:2;border-inline-end:1px solid var(--line)}
+.ch{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:96px clamp(24px,4.5vw,72px) 64px;pointer-events:none}
+.ch.on{pointer-events:auto}
+.tag{font-size:13px;color:var(--soft);margin:0 0 18px;opacity:0;transform:translateY(12px);transition:.6s .1s}
+:lang(ar) .tag{font-size:15px}
+.tag em{font-style:normal;color:var(--ember)}.tag em.ok{color:var(--lilac)}
+.ch h2{margin:0 0 24px;font:500 clamp(44px,4.8vw,84px)/.98 "Bodoni Moda",Didot,Georgia,serif;text-transform:uppercase;letter-spacing:-.01em}
+:lang(ar) .ch h2{font:700 clamp(46px,5vw,86px)/1.25 "Reem Kufi",Tajawal,sans-serif;letter-spacing:0}
+.ln{display:block;overflow:hidden;padding-bottom:.04em}
+.ln>span{display:block;transform:translateY(130%);transition:transform .9s cubic-bezier(.2,.8,.15,1),filter .9s}
+.ch.past .ln>span{transform:translateY(-130%);filter:blur(4px)}
+.ch .ln:nth-child(2)>span{transition-delay:.07s}
+.ch.on .ln>span{transform:none;filter:none}
+.ch p.body{max-width:40ch;margin:0 0 28px;color:var(--soft);opacity:0;transform:translateY(14px);transition:.7s .25s}
+.acts{display:flex;gap:12px;align-items:center;opacity:0;transform:translateY(14px);transition:.7s .35s}
+.ch.on .tag,.ch.on p.body,.ch.on .acts{opacity:1;transform:none}
+
+.film{position:relative;background:radial-gradient(90% 80% at 45% 50%,#18286a,var(--stage) 70%)}
+.arch{position:absolute;width:50%;aspect-ratio:1;inset-inline-end:-24%;top:14%;border-radius:50%;background:var(--arch);will-change:transform;box-shadow:inset 0 0 80px #0006}
+.quarter{position:absolute;width:46%;aspect-ratio:1;inset-inline-start:-12%;bottom:-20%;border-radius:50%;background:var(--quarter);will-change:transform}
+#seq{position:absolute;inset:0;width:100%;height:100%}
+.rail{position:absolute;inset-inline-end:clamp(14px,2.4vw,34px);top:50%;transform:translateY(-50%);display:grid;gap:14px;z-index:3}
+.rail button{display:flex;align-items:center;justify-content:flex-end;gap:10px;background:none;border:0;padding:0;min-height:24px;color:var(--lilac);cursor:pointer;font:12px Manrope,Tajawal,sans-serif}
+:lang(ar) .rail button{font-size:14px}
+.rail span{opacity:0;transition:.3s;white-space:nowrap}
+.rail i{width:8px;height:8px;border-radius:50%;border:1px solid currentColor;transition:.3s}
+.rail button.on span{opacity:.9}.rail button.on i{background:currentColor;transform:scale(1.4);box-shadow:0 0 12px var(--lilac)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hint{position:absolute;inset-inline-start:clamp(24px,4.5vw,72px);bottom:26px;font-size:12px;color:var(--soft);transition:opacity .4s}
+
+.band{padding:clamp(56px,8vw,120px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band h3{font:500 clamp(36px,4.6vw,56px)/1.08 "Bodoni Moda",serif;text-transform:uppercase;margin:0 0 14px;text-wrap:balance}
+:lang(ar) .band h3{font:700 clamp(34px,4.4vw,54px)/1.3 "Reem Kufi",sans-serif}
+.lede{max-width:62ch;color:var(--soft);margin:0 0 44px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-weight:700;font-size:13px;color:var(--soft);padding:12px 14px;padding-inline-start:0;border-bottom:2px solid var(--lilac)}
+td{vertical-align:top;padding:18px 14px;padding-inline-start:0;border-bottom:1px solid var(--line)}
+td:first-child{font:500 21px/1.25 "Bodoni Moda",serif;width:20%;color:var(--lilac)}
+:lang(ar) td:first-child{font:600 20px/1.4 "Reem Kufi",sans-serif}
+td code{font-size:12.5px;color:var(--ember);white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.close{background:linear-gradient(180deg,var(--bg),#1a1f5c);text-align:center}
+.close h3{font-size:clamp(44px,7vw,96px)!important;margin-bottom:22px}
+.close p{color:var(--soft);max-width:52ch;margin:0 auto 32px}
+footer{padding:28px max(5vw,16px);font-size:13px;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line)}
+
+@media(max-width:760px){
+  nav{display:none}header{justify-content:space-between;gap:10px}
+  header .pill{display:none}
+  .story{height:560vh}
+  .stage{grid-template-columns:1fr;grid-template-rows:52% 48%}
+  .film{grid-row:1}.copy{grid-row:2;border:0;border-top:1px solid var(--line)}
+  .ch{padding:20px 20px 28px;justify-content:flex-start}
+  .ch h2{font-size:clamp(34px,10vw,52px);margin-bottom:12px}
+  .ch p.body{font-size:15px;margin-bottom:16px}
+  .tag{margin-bottom:10px}.hint{display:none}.rail span{display:none}
+}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:14px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:7.5em;text-align:start;width:auto}.stack td:first-child{padding-inline-start:0;font-size:22px}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font:700 12px Manrope,Tajawal,sans-serif;color:var(--soft);padding-top:2px}.stack td:first-child::before{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#top"><b>SENTINEL</b><i data-t="sub"></i></a>
+  <nav aria-label="Main"><a href="#top" data-t="n1"></a><a href="#defences" data-t="n2"></a><a href="#close" data-t="n3"></a></nav>
+  <div class="tools">
+    <button class="lang" id="lang" type="button"></button>
+    <a class="pill" href="#defences" data-t="cta"></a>
+  </div>
+</header>
+
+<main id="top">
+<section class="story" id="story">
+  <div class="stage">
+    <div class="copy" id="copy"></div>
+    <div class="film">
+      <div class="quarter" id="q"></div>
+      <div class="arch" id="a"></div>
+      <canvas id="seq" role="img"></canvas>
+      <div class="rail" id="rail"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="defences">
+  <div class="wrap">
+    <h3 data-t="dh"></h3>
+    <p class="lede" data-t="dl"></p>
+    <table class="stack">
+      <thead><tr id="th"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band close" id="close">
+  <div class="wrap">
+    <h3 data-t="ch"></h3>
+    <p data-t="cp"></p>
+    <a class="pill" href="#top" data-t="cb"></a>
+  </div>
+</section>
+</main>
+<footer><span data-t="f1"></span><span data-t="f2"></span></footer>
+
+<script>
+{
+const T={
+en:{sub:'— Security in Motion',n1:'Anatomy',n2:'Defences',n3:'Recovery',cta:'Read the defences',lang:'العربية',langLabel:'Switch to Arabic',
+ hint:'Scroll to play · scroll up to rewind',skip:'Skip to defences',all:'See every defence',next:'Next chapter',go:'Go to',
+ story:'Anatomy of a ransomware attack, told in five chapters as you scroll',
+ rail:['The Core','The Breach','The Spread','The Lock','The Recovery'],
+ chs:[
+  {tag:'Anatomy of a ransomware attack',h:['The','Core'],b:'Every organisation runs on a core of data — records, research, the work of years. Whole, it looks like this: quiet, ordered, yours. Scroll, and watch what an attack does to it.'},
+  {tag:'Stage one · <em>Initial access</em>',h:['The','Breach'],b:'It rarely starts with brilliance. One convincing email, one reused password, one unpatched edge device — and a foothold is planted inside the core.'},
+  {tag:'Stage two · <em>Lateral movement</em>',h:['The','Spread'],b:'The attacker does not strike at once. They map the network, harvest credentials and move host to host, widening their reach for days before anyone notices.'},
+  {tag:'Stage three · <em>Impact</em>',h:['The','Lock'],b:'Then, in one stroke: backups are hunted and wiped, files are encrypted, a note appears. Many groups steal a copy first and threaten to leak it. The data is still there — but no longer yours.'},
+  {tag:'Stage four · <em class="ok">Detection &amp; recovery</em>',h:['The','Recovery'],b:'Behaviour-based detection watches for what ransomware cannot hide: bursts of file rewrites, entropy spikes, shadow copies deleted. Caught early, the process is killed, hosts are isolated, and clean offline backups restore the core.'}],
+ aria:['A calm sphere of data particles','A breach dents the sphere and turns its first particles red','The sphere breaks into a network; red spreads node to node','Every particle locks into a red padlock','A scan sweeps the padlock clean into a lilac shield'],
+ dh:'Five moves, five defences',dl:'Each stage of the film maps to real attacker techniques catalogued in MITRE ATT&CK — and to controls that break the chain. Stopping any one link buys time; stopping the early ones prevents the lock entirely.',
+ th:['Stage','What the attacker does','Techniques','What stops it'],
+ rows:[['Initial access','Gets a first foothold through a phishing email, an exposed and unpatched service, or a stolen login.','Phishing-resistant MFA, fast patching of internet-facing devices, email filtering and user reporting.'],
+  ['Discovery & credentials','Maps the network and dumps credentials from memory to gain admin rights.','Least privilege, credential protection on hosts, honey accounts that alert when touched.'],
+  ['Lateral movement','Moves host to host using remote services such as RDP and SMB.','Network segmentation, closing unused RDP, monitoring east-west traffic for new admin connections.'],
+  ['Inhibit recovery','Deletes shadow copies and hunts backups so the victim cannot restore.','Offline or immutable backups; alerts on vssadmin, wbadmin and backup-catalogue deletion.'],
+  ['Impact','Encrypts data at scale and often exfiltrates a copy for double extortion.','Behavioural detection of mass rewrites and entropy spikes, EDR auto-isolation, rehearsed restore drills.']],
+ ch:'Keep the core yours',cp:'Ransomware is a process, not a moment. Every chapter you just scrolled through is a chance to notice it — and the earlier you do, the less there is to recover.',cb:'Replay the anatomy ↑',
+ f1:'SENTINEL — an explainer on ransomware',f2:'Techniques referenced from MITRE ATT&CK'},
+ar:{sub:'— الأمن في حركة',n1:'التشريح',n2:'الدفاعات',n3:'التعافي',cta:'اقرأ الدفاعات',lang:'English',langLabel:'التحويل إلى الإنجليزية',
+ hint:'مرّر للتشغيل · ارجع للأعلى للإرجاع',skip:'انتقل إلى الدفاعات',all:'شاهد كل الدفاعات',next:'الفصل التالي',go:'انتقل إلى',
+ story:'تشريح هجوم فدية في خمسة فصول تتحرك مع التمرير',
+ rail:['قلب البيانات','الاختراق','الانتشار','القفل','التعافي'],
+ chs:[
+  {tag:'تشريح هجوم فدية',h:['قلب','البيانات'],b:'كل مؤسسة تقوم على نواة من البيانات: سجلات، أبحاث، وعمل سنوات. وهي سليمة تبدو هكذا: هادئة، منظّمة، ملكك. مرّر للأسفل وشاهد ما يفعله الهجوم بها.'},
+  {tag:'المرحلة الأولى · <em>الوصول الأولي</em>',h:['الاختراق'],b:'نادراً ما يبدأ الأمر بعبقرية. بريد مُقنع واحد، كلمة مرور مُعاد استخدامها، أو جهاز طرفي غير مُحدَّث — فيُزرع موطئ قدم داخل النواة.'},
+  {tag:'المرحلة الثانية · <em>الحركة الجانبية</em>',h:['الانتشار'],b:'لا يضرب المهاجم فوراً. يرسم خريطة الشبكة، ويجمع بيانات الدخول، وينتقل من جهاز إلى آخر موسّعاً نفوذه لأيام قبل أن يلاحظه أحد.'},
+  {tag:'المرحلة الثالثة · <em>التأثير</em>',h:['القفل'],b:'ثم بضربة واحدة: تُطارَد النسخ الاحتياطية وتُمسح، تُشفَّر الملفات، وتظهر رسالة الفدية. كثير من المجموعات تسرق نسخة أولاً وتهدد بنشرها. البيانات ما زالت موجودة — لكنها لم تعد ملكك.'},
+  {tag:'المرحلة الرابعة · <em class="ok">الكشف والتعافي</em>',h:['التعافي'],b:'الكشف المبني على السلوك يراقب ما لا تستطيع برامج الفدية إخفاءه: موجات من إعادة كتابة الملفات، قفزات في الإنتروبيا، وحذف النسخ الظلية. عند اكتشافها مبكراً تُنهى العملية، وتُعزل الأجهزة، وتُعيد النسخ الاحتياطية النظيفة غير المتصلة النواةَ كما كانت.'}],
+ aria:['كرة هادئة من جزيئات البيانات','اختراق يحدث انبعاجاً في الكرة ويحوّل أولى جزيئاتها إلى الأحمر','الكرة تتفكك إلى شبكة والأحمر ينتشر من عقدة إلى أخرى','كل الجزيئات تتجمع في قفل أحمر','خط فحص يمسح القفل ويحوّله إلى درع بنفسجي'],
+ dh:'خمس حركات، خمس دفاعات',dl:'كل مرحلة من الفيلم تقابل تقنيات هجوم حقيقية موثّقة في MITRE ATT&CK — وضوابط تكسر السلسلة. إيقاف أي حلقة يمنحك وقتاً، وإيقاف الحلقات الأولى يمنع القفل تماماً.',
+ th:['المرحلة','ماذا يفعل المهاجم','التقنيات','ما الذي يوقفه'],
+ rows:[['الوصول الأولي','يحصل على موطئ قدم عبر بريد تصيّد، أو خدمة مكشوفة غير مُحدَّثة، أو بيانات دخول مسروقة.','مصادقة متعددة العوامل مقاومة للتصيّد، ترقيع سريع للأجهزة المكشوفة على الإنترنت، فلترة البريد وتبليغ المستخدمين.'],
+  ['الاستكشاف وبيانات الدخول','يرسم خريطة الشبكة ويستخرج بيانات الدخول من الذاكرة ليحصل على صلاحيات المدير.','أقل الصلاحيات، حماية بيانات الدخول على الأجهزة، وحسابات طُعم تُطلق إنذاراً عند لمسها.'],
+  ['الحركة الجانبية','ينتقل من جهاز لآخر عبر خدمات الوصول البعيد مثل RDP و SMB.','تقسيم الشبكة، إغلاق RDP غير المستخدم، ومراقبة الحركة الداخلية بحثاً عن اتصالات إدارية جديدة.'],
+  ['تعطيل التعافي','يحذف النسخ الظلية ويطارد النسخ الاحتياطية حتى لا تستطيع الضحية الاستعادة.','نسخ احتياطية غير متصلة أو غير قابلة للتعديل، وإنذارات على vssadmin و wbadmin وحذف فهارس النسخ.'],
+  ['التأثير','يشفّر البيانات على نطاق واسع وغالباً يسرّب نسخة منها للابتزاز المزدوج.','كشف سلوكي لإعادة الكتابة الجماعية وقفزات الإنتروبيا، عزل تلقائي عبر EDR، وتمارين استعادة مُجرَّبة.']],
+ ch:'أبقِ النواة ملكك',cp:'الفدية عملية وليست لحظة. كل فصل مررت به للتو فرصة لملاحظتها — وكلما كان ذلك أبكر، قلّ ما يجب استعادته.',cb:'أعد التشغيل ↑',
+ f1:'SENTINEL — شرح عن برامج الفدية',f2:'التقنيات مرجعها MITRE ATT&CK'}};
+const CODES=['T1566 · T1190 · T1078','T1046 · T1003','T1021','T1490','T1486 · T1567'];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+const story=document.getElementById('story'),cv=document.getElementById('seq'),cx=cv.getContext('2d');
+const copy=document.getElementById('copy'),rail=document.getElementById('rail'),langBtn=document.getElementById('lang');
+const arch=document.getElementById('a'),quarter=document.getElementById('q'),hdr=document.querySelector('header');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+let L='en',chs=[],railBtns=[],hint,active=-1;
+try{if(localStorage.getItem('sentinel-lang')==='ar')L='ar'}catch(e){}
+
+function render(){
+  const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+  document.title=L==='ar'?'تشريح الفدية':'Anatomy of Ransomware';
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
+  langBtn.textContent=t.lang;langBtn.setAttribute('aria-label',t.langLabel);
+  story.setAttribute('aria-label',t.story);
+  copy.innerHTML=t.chs.map((c,i)=>`<article class="ch"><p class="tag">${c.tag}</p><h2>${c.h.map(l=>`<span class="ln"><span>${esc(l)}</span></span>`).join('')}</h2><p class="body">${esc(c.b)}</p><div class="acts">${i===0?`<a class="pill" href="#defences">${esc(t.skip)}</a>`:''}${i<4?`<a class="circ" href="#story" aria-label="${esc(t.next)}" data-go="${i+1}">↓</a>`:`<a class="pill" href="#defences">${esc(t.all)}</a>`}</div></article>`).join('')+`<p class="hint">${esc(t.hint)}</p>`;
+  chs=[...copy.querySelectorAll('.ch')];hint=copy.querySelector('.hint');
+  rail.innerHTML=t.rail.map((c,i)=>`<button type="button" data-go="${i}" aria-label="${esc(t.go+' '+c)}"><span>${esc(c)}</span><i></i></button>`).join('');
+  railBtns=[...rail.children];
+  document.getElementById('th').innerHTML=t.th.map(h=>`<th>${esc(h)}</th>`).join('');
+  document.getElementById('rows').innerHTML=t.rows.map((r,i)=>`<tr><td data-l="${esc(t.th[0])}">${esc(r[0])}</td><td data-l="${esc(t.th[1])}">${esc(r[1])}</td><td data-l="${esc(t.th[2])}"><code>${CODES[i]}</code></td><td data-l="${esc(t.th[3])}">${esc(r[2])}</td></tr>`).join('');
+  const a=active;active=-1;setChapter(a<0?0:a);
+}
+langBtn.addEventListener('click',()=>{L=L==='en'?'ar':'en';try{localStorage.setItem('sentinel-lang',L)}catch(e){}render()});
+
+// seeded random so the film is identical on every visit
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>(rnd()+rnd()+rnd()-1.5)/1.5;
+const N=innerWidth<760?1100:2000;
+const fib=(i,n)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=i*2.399963;return[Math.cos(t)*r,y,Math.sin(t)*r]};
+const dot=(a,b)=>Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]));
+const NODES=[];for(let k=0;k<9;k++)NODES.push(fib(k,9));
+const ENTRY=NODES[0];
+const EDGES=[];for(let a=0;a<9;a++){const d=NODES.map((n,b)=>[b,-dot(n,NODES[a])]).filter(x=>x[0]!==a).sort((x,y)=>x[1]-y[1]);for(const [b] of d.slice(0,2))if(!EDGES.some(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a)))EDGES.push([a,b])}
+const nodeOrder=NODES.map(n=>Math.acos(dot(n,ENTRY))/Math.PI);
+
+function sample2D(draw){
+  const c=document.createElement('canvas');c.width=c.height=240;const g=c.getContext('2d');draw(g);
+  const d=g.getImageData(0,0,240,240).data,pts=[];
+  for(let y=0;y<240;y+=2)for(let x=0;x<240;x+=2)if(d[(y*240+x)*4+3]>128)pts.push([(x-120)/95,-(y-125)/95]);
+  return pts;
+}
+const lockPts=sample2D(g=>{g.lineWidth=24;g.strokeStyle=g.fillStyle='#000';g.beginPath();g.arc(120,92,42,Math.PI,0);g.lineTo(162,116);g.moveTo(78,92);g.lineTo(78,116);g.stroke();
+  g.beginPath();g.roundRect(48,108,144,112,18);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(120,150,15,0,7);g.fill();g.fillRect(113,155,14,34)});
+const shieldPts=sample2D(g=>{g.strokeStyle='#000';g.lineJoin=g.lineCap='round';g.lineWidth=20;g.beginPath();g.moveTo(120,22);g.lineTo(196,52);g.bezierCurveTo(196,140,160,196,120,222);g.bezierCurveTo(80,196,44,140,44,52);g.closePath();g.stroke();
+  g.lineWidth=22;g.beginPath();g.moveTo(84,122);g.lineTo(111,150);g.lineTo(160,94);g.stroke()});
+
+const P=[];
+for(let i=0;i<N;i++){
+  const s=fib(i,N);let best=0,bd=-2;NODES.forEach((n,k)=>{const d=dot(n,s);if(d>bd){bd=d;best=k}});
+  const order=Math.acos(dot(s,ENTRY))/Math.PI,dent=order<.13?.72+order*2:1;
+  const n=NODES[best],net=[n[0]*1.38+gauss()*.2,n[1]*1.38+gauss()*.2,n[2]*1.38+gauss()*.2];
+  const l=lockPts[Math.floor(rnd()*lockPts.length)],sh=shieldPts[Math.floor(rnd()*shieldPts.length)];
+  P.push({S:[s,[s[0]*dent,s[1]*dent,s[2]*dent],net,[l[0]+gauss()*.01,l[1],gauss()*.1],[sh[0],sh[1],gauss()*.08]],
+    order:Math.min(order,1),node:best,delay:rnd(),restoreY:(1-sh[1])/2,sz:.7+rnd()*.9});
+}
+const SPIN=[1,1,1,0,0];
+const css=getComputedStyle(document.documentElement),COL={};
+for(const k of['dot','ember','brass','ink'])COL[k]=css.getPropertyValue('--'+k).trim();
+
+let W=0,H=0,DPR=1;
+const ro=new ResizeObserver(()=>{DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR});ro.observe(cv);
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,ss=t=>t*t*(3-2*t);
+function target(){const r=story.getBoundingClientRect(),tot=story.offsetHeight-innerHeight;return clamp(-r.top/tot)*4.45}
+
+function setChapter(i){
+  if(i===active)return;active=i;
+  chs.forEach((c,k)=>{c.classList.toggle('on',k===i);c.classList.toggle('past',k<i)});
+  railBtns.forEach((b,k)=>b.classList.toggle('on',k===i));
+  cv.setAttribute('aria-label',T[L].aria[i]);
+  if(hint)hint.style.opacity=i===0?1:0;
+}
+render();
+let cur=target(),t0=performance.now();
+
+function frame(now){
+  const reduce=RM.matches,time=reduce?0:(now-t0)/1000,rtl=L==='ar';
+  let tg=target();
+  if(reduce){const c=Math.min(4,Math.round(tg));tg=c===4?4.45:c;cur=tg}else cur+=(tg-cur)*.11;
+  const s=Math.min(cur,4);let k=Math.min(3,Math.floor(s)),f=s-k;if(s>=4){k=3;f=1}
+  const t=ss(clamp((f-.18)/.64));
+  setChapter(Math.min(4,Math.round(s-.08)));
+  const dir=rtl?-1:1;
+  arch.style.transform=`translate(${-cur*3*dir}%,${cur*4}%) scale(${1+cur*.04})`;
+  quarter.style.transform=`translate(${cur*5*dir}%,${-cur*6}%)`;
+
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+  const mob=W<560,cxp=W*(mob?.5:(rtl?.58:.42)),cyp=H*.52,sc=Math.min(W,H)*.3;
+  const w=SPIN[k]+(SPIN[k+1]-SPIN[k])*t;
+  const ry=(cur*Math.PI+time*.2)*w+.22*Math.sin(time*.5),rx=.32*w+.07*Math.sin(time*.4);
+  const cyy=Math.cos(ry),syy=Math.sin(ry),cxx=Math.cos(rx),sxx=Math.sin(rx),breathe=1+.015*Math.sin(time*1.3);
+  const spread=cur<1?-1:cur<=3?((cur-1)/2)*1.25:2,sweep=clamp((cur-3.5)/.8);
+  const proj=v=>{const x1=v[0]*cyy+v[2]*syy,z1=-v[0]*syy+v[2]*cyy,y1=v[1]*cxx-z1*sxx,z2=v[1]*sxx+z1*cxx,pz=3.2/(3.2+z2);return[cxp+x1*sc*pz*breathe,cyp-y1*sc*pz*breathe,pz]};
+
+  const netA=k===1?t:k===2?1-t:0;
+  if(netA>.02){cx.lineWidth=1;for(const [a,b] of EDGES){const pa=proj(NODES[a].map(v=>v*1.38)),pb=proj(NODES[b].map(v=>v*1.38));const hot=nodeOrder[a]<spread&&nodeOrder[b]<spread;cx.strokeStyle=hot?COL.ember:COL.dot;cx.globalAlpha=netA*(hot?.6:.3);cx.beginPath();cx.moveTo(pa[0],pa[1]);cx.lineTo(pb[0],pb[1]);cx.stroke()}}
+  const bA=clamp(1-Math.abs(cur-1.15)/.55);
+  if(bA>.01){const e=proj(ENTRY.map(v=>v*.95)),sx=rtl?W*.98:W*.02,sy=H*.06,h=clamp((cur-.6)/.6),hx=sx+(e[0]-sx)*h,hy=sy+(e[1]-sy)*h;cx.globalAlpha=bA*.85;cx.strokeStyle=COL.ember;cx.lineWidth=1.4;cx.setLineDash([5,6]);cx.lineDashOffset=-time*30;cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(hx,hy);cx.stroke();cx.setLineDash([]);cx.globalAlpha=bA;cx.fillStyle=COL.ember;cx.shadowColor=COL.ember;cx.shadowBlur=14;cx.beginPath();cx.arc(hx,hy,4,0,7);cx.fill();cx.shadowBlur=0}
+
+  let last='';
+  for(const p of P){
+    const ti=ss(clamp((t-p.delay*.3)/.7)),A=p.S[k],B=p.S[k+1];
+    const q=proj([A[0]+(B[0]-A[0])*ti,A[1]+(B[1]-A[1])*ti,A[2]+(B[2]-A[2])*ti]);
+    const ord=k>=2?Math.min(p.order,nodeOrder[p.node]):p.order;
+    let col=COL.dot;if(sweep>0&&p.restoreY<sweep*1.1-.05)col=COL.brass;else if(ord<spread)col=COL.ember;
+    if(col!==last){cx.fillStyle=col;last=col}
+    cx.globalAlpha=.3+.7*clamp((q[2]-.75)/.5);
+    const z=p.sz*q[2]*(mob?1.5:1.9);cx.fillRect(q[0]-z/2,q[1]-z/2,z,z);
+  }
+  if(sweep>0&&sweep<1){const y=cyp-sc*1.05+(sweep*1.1-.05)*sc*2.25,g=cx.createLinearGradient(cxp-sc*1.3,0,cxp+sc*1.3,0);g.addColorStop(0,'transparent');g.addColorStop(.5,COL.brass);g.addColorStop(1,'transparent');cx.globalAlpha=.95;cx.fillStyle=g;cx.shadowColor=COL.brass;cx.shadowBlur=18;cx.fillRect(cxp-sc*1.3,y-1,sc*2.6,2);cx.shadowBlur=0}
+  cx.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>story.offsetTop+story.offsetHeight-innerHeight*.6),{passive:true});
+function go(i){const tot=story.offsetHeight-innerHeight;scrollTo({top:story.offsetTop+tot*(i===4?1:(i+.02)/4.45),behavior:RM.matches?'auto':'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(+b.dataset.go)}});
+}
+</script>
+</body>
+</html>

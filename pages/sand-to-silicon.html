@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sand to Silicon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Manrope:wght@400;500;700&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a product film for the most refined object people own — slow, luminous, exact.
+   IDEA: the scroll wheel is a time machine; one cloud of light becomes sand, crystal, wafer, circuit, chip.
+   PICTURE: ~18k glowing particles in WebGL that dissolve and re-form between five shapes, with iridescent wafer and data pulses.
+   COLOUR/TYPE: ice grey ground, cobalt blue and magenta from the brand board, navy ink; Bodoni Moda + Manrope / Reem Kufi + Tajawal.
+   LAYOUT: full-bleed pinned film, copy floating on a scrim at the start side, chapter rail at the end; then a five-step strip and a close. */
+:root{color-scheme:light;--bg:#d8dfea;--panel:#e6ebf2;--ink:#12295e;--soft:#4a5c84;--line:#b7c2d5;--lilac:#cc2a6e;--blue:#2a5aa0;--sand:#cc2a6e;--cyan:#2a5aa0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+body:lang(ar){font-family:Tajawal,system-ui,sans-serif;font-size:17px}
+a{color:inherit}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:20px;padding:18px max(4vw,16px);transition:background .3s}
+header.solid{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{text-decoration:none;line-height:1.1}
+.logo b{display:block;font:700 19px "Bodoni Moda",serif;letter-spacing:.06em}
+.logo i{font:italic 400 13px "Bodoni Moda",serif;color:var(--soft)}
+:lang(ar) .logo i{font:400 13px Tajawal,sans-serif}
+nav{display:flex;gap:26px;margin-inline:auto;font-size:13.5px}
+:lang(ar) nav{font-size:15px}
+nav a{text-decoration:none;color:var(--soft);padding:6px 0;background:linear-gradient(var(--lilac),var(--lilac)) 0 100%/0 1px no-repeat;transition:background-size .35s,color .2s}
+:lang(ar) nav a{background-position:100% 100%}
+nav a:hover{color:var(--ink);background-size:100% 1px}
+.tools{display:flex;gap:10px;align-items:center;margin-inline-start:auto}
+nav+.tools{margin-inline-start:0}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border-radius:99px;background:var(--lilac);color:#fff;text-decoration:none;font:inherit;font-size:14px;font-weight:700;border:0;cursor:pointer;transition:transform .2s,box-shadow .3s}
+.pill:hover{transform:translateY(-1px);box-shadow:0 8px 30px -8px var(--lilac)}
+.lang{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#ffffff80;color:var(--ink);font:700 14px Tajawal,Manrope,sans-serif;cursor:pointer}
+.lang:hover{border-color:var(--lilac)}
+.circ{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);text-decoration:none;font-size:18px;background:#ffffff70}
+a:focus-visible,button:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+
+.story{position:relative;height:640vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(70% 70% at 62% 50%,#f4f7fb 0,#e3e9f1 45%,var(--bg) 80%)}
+:dir(rtl) .stage,[dir=rtl] .stage{background:radial-gradient(70% 70% at 38% 50%,#f4f7fb 0,#e3e9f1 45%,var(--bg) 80%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0,#d8dfeacc 26%,transparent 52%)}
+[dir=rtl] .scrim{background:linear-gradient(270deg,var(--bg) 0,#d8dfeacc 26%,transparent 52%)}
+.copy{position:absolute;inset-block:0;inset-inline-start:0;width:min(44%,620px);z-index:2}
+.ch{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:96px clamp(24px,5vw,80px) 70px;pointer-events:none}
+.ch.on{pointer-events:auto}
+.tag{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--soft);margin:0 0 18px;opacity:0;transform:translateY(12px);transition:.6s .1s}
+:lang(ar) .tag{font-size:15px}
+.tag b{font-weight:500;color:var(--c,var(--lilac))}
+.tag::before{content:"";width:28px;height:1px;background:var(--c,var(--lilac))}
+.ch h2{margin:0 0 22px;font:500 clamp(48px,5.6vw,96px)/.96 "Bodoni Moda",Didot,Georgia,serif;text-transform:uppercase;letter-spacing:-.01em}
+:lang(ar) .ch h2{font:700 clamp(48px,5.4vw,92px)/1.25 "Reem Kufi",Tajawal,sans-serif}
+.ch h2 .ln:last-child>span{font-style:italic;color:var(--c,var(--lilac));text-transform:none}
+:lang(ar) .ch h2 .ln:last-child>span{font-style:normal}
+.ln{display:block;overflow:hidden;padding-bottom:.06em}
+.ln>span{display:block;transform:translateY(130%);transition:transform 1s cubic-bezier(.2,.8,.15,1),filter 1s,opacity 1s}
+.ch.past .ln>span{transform:translateY(-130%);filter:blur(6px);opacity:0}
+.ch .ln:nth-child(2)>span{transition-delay:.08s}
+.ch.on .ln>span{transform:none;filter:none;opacity:1}
+.ch p.body{max-width:40ch;margin:0 0 28px;color:var(--soft);opacity:0;transform:translateY(14px);transition:.8s .28s}
+.acts{display:flex;gap:12px;align-items:center;opacity:0;transform:translateY(14px);transition:.8s .38s}
+.ch.on .tag,.ch.on p.body,.ch.on .acts{opacity:1;transform:none}
+.rail{position:absolute;inset-inline-end:clamp(14px,2.6vw,38px);top:50%;transform:translateY(-50%);display:grid;gap:16px;z-index:3}
+.rail button{display:flex;align-items:center;justify-content:flex-end;gap:12px;background:none;border:0;padding:0;min-height:24px;color:var(--soft);cursor:pointer;font:12px Manrope,Tajawal,sans-serif}
+:lang(ar) .rail button{font-size:14px}
+.rail span{opacity:0;transform:translateX(6px);transition:.35s}
+.rail i{width:8px;height:8px;border-radius:50%;border:1px solid currentColor;transition:.35s}
+.rail button.on{color:var(--lilac)}.rail button{color:var(--blue)}.rail button.on span{opacity:1;transform:none}.rail button.on i{background:currentColor;transform:scale(1.4);box-shadow:0 0 12px #cc2a6e88}
+.meter{position:absolute;inset-inline-start:clamp(24px,5vw,80px);bottom:28px;z-index:3;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--soft)}
+.meter s{display:block;width:120px;height:1px;background:var(--line);text-decoration:none;position:relative;overflow:hidden}
+.meter s::after{content:"";position:absolute;inset:0;background:var(--lilac);transform-origin:left;transform:scaleX(var(--p,0))}
+[dir=rtl] .meter s::after{transform-origin:right}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.intro{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;transition:opacity .9s .2s,visibility .9s .2s}
+.intro.done{opacity:0;visibility:hidden}
+.intro div{text-align:center}
+.intro b{display:block;font:500 clamp(40px,7vw,84px)/1 "Bodoni Moda",serif;letter-spacing:.02em}
+.intro b em{color:var(--lilac)}
+.intro s{display:block;width:180px;height:1px;margin:24px auto 0;background:var(--line);position:relative;overflow:hidden;text-decoration:none}
+.intro s::after{content:"";position:absolute;inset:0;background:var(--lilac);transform:scaleX(0);transform-origin:left;animation:load 1.3s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes load{to{transform:scaleX(1)}}
+
+.band{padding:clamp(64px,9vw,130px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band h3{font:500 clamp(36px,4.6vw,60px)/1.05 "Bodoni Moda",serif;margin:0 0 14px;text-wrap:balance}
+:lang(ar) .band h3{font:700 clamp(34px,4.4vw,56px)/1.3 "Reem Kufi",sans-serif}
+.lede{max-width:60ch;color:var(--soft);margin:0 0 48px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.step{padding:26px 22px 8px 0;padding-inline:0 22px;border-inline-end:1px solid var(--line);margin-inline-end:22px;opacity:0;transform:translateY(24px);transition:.8s}
+.step:last-child{border:0;margin:0}
+.step.in{opacity:1;transform:none}
+.step i{display:block;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 16px var(--c);margin:-31px 0 22px}
+.step h4{margin:0 0 4px;font:500 24px/1.15 "Bodoni Moda",serif}
+:lang(ar) .step h4{font:700 22px/1.4 "Reem Kufi",sans-serif}
+.step small{display:block;font-size:12.5px;color:var(--c);margin-bottom:12px}
+.step p{margin:0;color:var(--soft);font-size:15px}
+.close{text-align:center;background:var(--blue);color:#fff}.close p{color:#dbe5f5!important}.close h3 em{color:#ffd0e2!important}
+.close h3{font-size:clamp(44px,7vw,100px)!important;margin-bottom:20px}
+.close h3 em{color:var(--lilac)}
+.close p{color:var(--soft);max-width:54ch;margin:0 auto 34px}
+footer{padding:28px max(5vw,16px);font-size:13px;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line)}
+.nogl{position:absolute;inset-inline-end:8%;top:50%;color:var(--soft);font-size:14px}
+
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}.step{border:0;border-top:1px solid var(--line);margin:0;padding:24px 0 22px}.step i{margin:-29px 0 18px}.steps{border:0}}
+@media(max-width:760px){
+  nav,header .pill{display:none}
+  .story{height:580vh}
+  .scrim{background:linear-gradient(0deg,var(--bg) 0,#d8dfeaee 34%,transparent 58%)!important}
+  .stage,[dir=rtl] .stage{background:radial-gradient(90% 55% at 50% 28%,#f4f7fb,var(--bg) 85%)}
+  .copy{inset:auto 0 0;width:auto;height:50%}
+  .ch{padding:12px 20px 56px;justify-content:flex-end}
+  .ch h2{font-size:clamp(38px,11vw,56px);margin-bottom:10px}
+  .ch p.body{font-size:15px;margin-bottom:16px}
+  .tag{margin-bottom:10px}.rail{top:30%}.rail span{display:none}
+  .meter{bottom:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="intro" id="intro" aria-hidden="true"><div><b>Sand <em>→</em> Silicon</b><s></s></div></div>
+<div class="grain" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#top"><b>SILICA</b><i data-t="sub"></i></a>
+  <nav aria-label="Main"><a href="#top" data-t="n1"></a><a href="#journey" data-t="n2"></a><a href="#close" data-t="n3"></a></nav>
+  <div class="tools"><button class="lang" id="lang" type="button"></button><a class="pill" href="#journey" data-t="cta"></a></div>
+</header>
+
+<main id="top">
+<section class="story" id="story">
+  <div class="stage">
+    <canvas id="gl" role="img"></canvas>
+    <div class="scrim"></div>
+    <div class="copy" id="copy"></div>
+    <div class="rail" id="rail"></div>
+    <div class="meter" aria-hidden="true"><span id="mlabel"></span><s id="meter"></s></div>
+  </div>
+</section>
+
+<section class="band" id="journey">
+  <div class="wrap">
+    <h3 data-t="jh"></h3>
+    <p class="lede" data-t="jl"></p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band close" id="close">
+  <div class="wrap">
+    <h3 id="closeh"></h3>
+    <p data-t="cp"></p>
+    <a class="pill" href="#top" data-t="cb"></a>
+  </div>
+</section>
+</main>
+<footer><span data-t="f1"></span><span data-t="f2"></span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const COLS=['#cc2a6e','#2a5aa0','#2a5aa0','#12295e','#cc2a6e'];
+const T={
+en:{sub:'— Matter in Motion',n1:'The film',n2:'The journey',n3:'Epilogue',cta:'See the journey',lang:'العربية',langLabel:'Switch to Arabic',
+ next:'Next chapter',go:'Go to',start:'Start the journey',all:'See the whole journey',story:'How a computer chip is made, from sand to silicon, told in five chapters as you scroll',
+ rail:['Sand','Crystal','Wafer','Pattern','Chip'],
+ chs:[
+  {tag:'How a chip is born',h:['From','sand'],b:'Every processor you have ever touched began as a handful of quartz sand — silicon and oxygen, bound together, scattered on a beach. Scroll, and watch it become something that thinks.'},
+  {tag:'Stage one · Purify &amp; grow',h:['The','crystal'],b:'The sand is reduced, refined and melted until the silicon is purer than almost anything people make. A seed crystal is dipped into the melt and slowly pulled upward, turning, growing one flawless crystal ingot.'},
+  {tag:'Stage two · Slice &amp; polish',h:['The','wafer'],b:'Diamond wire saws slice the ingot into thin discs. Each is lapped and polished to a mirror finish so flat that light breaks into a rainbow across its surface.'},
+  {tag:'Stage three · Lithography',h:['The','pattern'],b:'Light is projected through masks onto a light-sensitive coating — at the leading edge, extreme ultraviolet at 13.5 nanometres. Expose, etch, deposit, implant; repeat for layer after layer of circuitry.'},
+  {tag:'Stage four · Dice &amp; package',h:['The','chip'],b:'The wafer is tested, cut into individual dies and sealed in a package with hundreds of connections. Inside, billions of transistors switch on — and sand begins to compute.'}],
+ aria:['A drifting dune of warm sand particles','A tall silver crystal ingot slowly turning','A polished wafer shimmering with rainbow light, ruled with a grid of dies','A flat circuit pattern with pulses of light travelling along its traces','A packaged chip with pins on every side, rippling with light'],
+ jh:'The journey, at a glance',jl:'Five transformations stand between a beach and the device in your hand. Each one is a feat of precision on its own.',
+ steps:[['Sand','Mining & reduction','Quartz sand, mostly silicon dioxide, is reduced with carbon in an arc furnace to make raw silicon.'],
+  ['Crystal','Czochralski process','Refined polysilicon is melted; a seed crystal is pulled and rotated to grow a single-crystal ingot.'],
+  ['Wafer','Slicing & polishing','Diamond wire saws cut thin wafers that are lapped, etched and polished mirror-flat.'],
+  ['Pattern','Photolithography','Masks and light — DUV, and EUV at the leading edge — print circuits, built up layer upon layer.'],
+  ['Chip','Test, dice & package','Wafers are tested and diced; each die is packaged with connections to the outside world.']],
+ close:'Sand that <em>thinks.</em>',cp:'The next time you pick up a phone, remember: somewhere inside it is a sliver of beach, purified, sliced, printed with light — and taught to compute.',cb:'Replay the film ↑',
+ f1:'SILICA — a film about how chips are made',f2:'Scroll-driven WebGL film'},
+ar:{sub:'— المادة في حركة',n1:'الفيلم',n2:'الرحلة',n3:'الخاتمة',cta:'شاهد الرحلة',lang:'English',langLabel:'التحويل إلى الإنجليزية',
+ next:'الفصل التالي',go:'انتقل إلى',start:'ابدأ الرحلة',all:'شاهد الرحلة كاملة',story:'كيف تُصنع شريحة الحاسوب، من الرمل إلى السيليكون، في خمسة فصول تتحرك مع التمرير',
+ rail:['الرمل','البلّورة','الرقاقة','النقش','الشريحة'],
+ chs:[
+  {tag:'كيف تولد الشريحة',h:['من','الرمل'],b:'كل معالج لمسته يوماً بدأ حفنةً من رمل الكوارتز — سيليكون وأكسجين متحدان، منثوران على شاطئ. مرّر للأسفل وشاهده يصبح شيئاً يفكّر.'},
+  {tag:'المرحلة الأولى · التنقية والنمو',h:['البلّورة'],b:'يُختزل الرمل ويُكرَّر ويُصهر حتى يصبح السيليكون أنقى من أي شيء تقريباً يصنعه الإنسان. تُغمس بذرة بلّورية في المصهور وتُسحب ببطء وهي تدور، فتنمو سبيكة بلّورية واحدة بلا عيوب.'},
+  {tag:'المرحلة الثانية · التقطيع والصقل',h:['الرقاقة'],b:'تقطع مناشير سلكية ماسية السبيكة إلى أقراص رقيقة. ويُصقل كل قرص حتى يصير مرآة مستوية لدرجة أن الضوء ينكسر على سطحه قوس قزح.'},
+  {tag:'المرحلة الثالثة · الطباعة الضوئية',h:['النقش'],b:'يُسلَّط الضوء عبر أقنعة على طبقة حساسة للضوء — وفي أحدث المصانع بالأشعة فوق البنفسجية القصوى بطول موجي 13.5 نانومتر. تعريض، حفر، ترسيب، زرع؛ ثم تكرار طبقةً بعد طبقة.'},
+  {tag:'المرحلة الرابعة · التقطيع والتغليف',h:['الشريحة'],b:'تُختبر الرقاقة وتُقطع إلى رقائق منفردة، وتُغلَّف كل واحدة بمئات التوصيلات. وفي داخلها تبدأ مليارات الترانزستورات بالعمل — ويبدأ الرمل بالحساب.'}],
+ aria:['كثيب متحرك من جزيئات الرمل الدافئة','سبيكة بلّورية فضية طويلة تدور ببطء','رقاقة مصقولة تلمع بألوان قوس قزح ومقسّمة بشبكة من الرقائق','نمط دوائر مسطّح تسري على مساراته نبضات من الضوء','شريحة مغلّفة بأرجل من كل الجهات تتموّج بالضوء'],
+ jh:'الرحلة في لمحة',jl:'خمس تحوّلات تفصل بين شاطئ والجهاز الذي في يدك. كل واحدة منها إنجاز دقيق بحد ذاتها.',
+ steps:[['الرمل','التعدين والاختزال','رمل الكوارتز، ومعظمه ثاني أكسيد السيليكون، يُختزل بالكربون في فرن قوسي لإنتاج السيليكون الخام.'],
+  ['البلّورة','طريقة تشوخرالسكي','يُصهر السيليكون المكرَّر، وتُسحب بذرة بلّورية وهي تدور لتنمو سبيكة أحادية البلّورة.'],
+  ['الرقاقة','التقطيع والصقل','مناشير سلكية ماسية تقطع رقائق رقيقة تُجلخ وتُحفر وتُصقل حتى تصبح مستوية كالمرآة.'],
+  ['النقش','الطباعة الضوئية','أقنعة وضوء — فوق بنفسجي عميق، وفوق بنفسجي أقصى في أحدث التقنيات — تطبع الدوائر طبقةً فوق طبقة.'],
+  ['الشريحة','الاختبار والتقطيع والتغليف','تُختبر الرقائق وتُقطَّع، وتُغلَّف كل رقيقة بتوصيلات تربطها بالعالم الخارجي.']],
+ close:'رملٌ <em>يفكّر.</em>',cp:'في المرة القادمة التي تمسك فيها هاتفك، تذكّر: في داخله قطعة صغيرة من شاطئ، نُقّيت وقُطّعت وطُبعت بالضوء — وتعلّمت أن تحسب.',cb:'أعد تشغيل الفيلم ↑',
+ f1:'SILICA — فيلم عن كيفية صناعة الشرائح',f2:'فيلم WebGL يتحرك مع التمرير'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+const story=document.getElementById('story'),cv=document.getElementById('gl'),copy=document.getElementById('copy'),rail=document.getElementById('rail');
+const langBtn=document.getElementById('lang'),hdr=document.querySelector('header'),meter=document.getElementById('meter'),mlabel=document.getElementById('mlabel');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+let L='en',chs=[],railBtns=[],active=-1;
+try{if(localStorage.getItem('silica-lang')==='ar')L='ar'}catch(e){}
+
+function render(){
+  const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+  document.title=L==='ar'?'من الرمل إلى السيليكون':'Sand to Silicon';
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
+  document.getElementById('closeh').innerHTML=t.close;
+  langBtn.textContent=t.lang;langBtn.setAttribute('aria-label',t.langLabel);story.setAttribute('aria-label',t.story);
+  copy.innerHTML=t.chs.map((c,i)=>`<article class="ch" style="--c:${COLS[i]}"><p class="tag"><b>${c.tag}</b></p><h2>${c.h.map(l=>`<span class="ln"><span>${esc(l)}</span></span>`).join('')}</h2><p class="body">${esc(c.b)}</p><div class="acts">${i<4?`${i===0?`<a class="pill" href="#story" data-go="1">${esc(t.start)}</a>`:''}<a class="circ" href="#story" aria-label="${esc(t.next)}" data-go="${i+1}">↓</a>`:`<a class="pill" href="#journey">${esc(t.all)}</a>`}</div></article>`).join('');
+  chs=[...copy.querySelectorAll('.ch')];
+  rail.innerHTML=t.rail.map((c,i)=>`<button type="button" data-go="${i}" aria-label="${esc(t.go+' '+c)}"><span>${esc(c)}</span><i></i></button>`).join('');
+  railBtns=[...rail.children];
+  document.getElementById('steps').innerHTML=t.steps.map((s,i)=>`<div class="step" style="--c:${COLS[i]}"><i></i><h4>${esc(s[0])}</h4><small>${esc(s[1])}</small><p>${esc(s[2])}</p></div>`).join('');
+  stepObs&&document.querySelectorAll('.step').forEach(s=>stepObs.observe(s));
+  const a=active;active=-1;setChapter(a<0?0:a);
+}
+function setChapter(i){
+  if(i===active)return;active=i;
+  chs.forEach((c,k)=>{c.classList.toggle('on',k===i);c.classList.toggle('past',k<i)});
+  railBtns.forEach((b,k)=>b.classList.toggle('on',k===i));
+  cv.setAttribute('aria-label',T[L].aria[i]);mlabel.textContent=T[L].rail[i];
+}
+const stepObs='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach((e,j)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),[...e.target.parentNode.children].indexOf(e.target)*120);stepObs.unobserve(e.target)}}),{threshold:.3}):null;
+langBtn.addEventListener('click',()=>{L=L==='en'?'ar':'en';try{localStorage.setItem('silica-lang',L)}catch(e){}render()});
+render();
+if(!stepObs)document.querySelectorAll('.step').forEach(s=>s.classList.add('in'));
+
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+function target(){const r=story.getBoundingClientRect(),tot=story.offsetHeight-innerHeight;return clamp(-r.top/tot)*4.35}
+addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>story.offsetTop+story.offsetHeight-innerHeight*.6),{passive:true});
+function go(i){const tot=story.offsetHeight-innerHeight;scrollTo({top:story.offsetTop+tot*(i===4?1:(i+.02)/4.35),behavior:RM.matches?'auto':'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(+b.dataset.go)}});
+const finishIntro=()=>setTimeout(()=>document.getElementById('intro').classList.add('done'),RM.matches?0:1250);
+
+// ---------- WebGL film ----------
+if(!window.THREE){cv.insertAdjacentHTML('afterend','<p class="nogl">3D film unavailable in this browser.</p>');finishIntro()}
+else try{
+const mob=innerWidth<760,N=mob?8000:18000;
+let seed=11;const R=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const G=()=>(R()+R()+R()-1.5)/1.5,TAU=Math.PI*2;
+
+function sand(){if(R()<.07)return[(R()-.5)*3.8,-.5+R()*2,(R()-.5)*2.4];
+  const r=1.95*Math.sqrt(R()),a=R()*TAU,h=1.2*Math.pow(1-r/1.95,1.35),y=R()<.78?h-Math.abs(G())*.05:h*R();
+  return[Math.cos(a)*r+Math.sin(a*7+r*4)*.04,-.8+y,Math.sin(a)*r]}
+function ingot(){const u=R(),a=R()*TAU;
+  if(u<.03){const y=1.55+R()*.6;return[G()*.015,y,G()*.015]}
+  if(u<.15){const y=1.0+R()*.58,r=.58*(1-(y-1)/.62)+.04;return[Math.cos(a)*r,y,Math.sin(a)*r]}
+  const y=-1.35+R()*2.35,r=.58*(R()<.82?1:Math.sqrt(R()));return[Math.cos(a)*r,y+Math.sin(a*3)*.01,Math.sin(a)*r]}
+function wafer(){for(;;){let x=(R()*2-1)*1.65,z=(R()*2-1)*1.65;if(x*x+z*z>2.72||z>1.52)continue;
+  if(R()<.55){const g=.26;if(R()<.5)x=Math.round(x/g)*g+G()*.006;else z=Math.round(z/g)*g+G()*.006;if(x*x+z*z>2.72||z>1.52)continue}
+  return[x,G()*.012,z]}}
+// circuit pattern sampled from an offscreen drawing: red = traces, green = die/pads
+const circ=(()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  g.fillStyle='#0f0';g.fillRect(96,96,64,64);for(let i=0;i<14;i++){g.fillRect(20+i*16,8,8,10);g.fillRect(20+i*16,238,8,10);g.fillRect(8,20+i*16,10,8);g.fillRect(238,20+i*16,10,8)}
+  g.strokeStyle='#f00';g.lineWidth=2.2;
+  for(let i=0;i<14;i++)for(const side of[0,1,2,3]){const p=24+i*16;g.beginPath();
+    if(side===0){const m=30+R()*50;g.moveTo(p,18);g.lineTo(p,m);g.lineTo(100+i*4,m+16);g.lineTo(100+i*4,96)}
+    if(side===1){const m=226-R()*50;g.moveTo(p,238);g.lineTo(p,m);g.lineTo(100+i*4,m-16);g.lineTo(100+i*4,160)}
+    if(side===2){const m=30+R()*50;g.moveTo(18,p);g.lineTo(m,p);g.lineTo(m+16,100+i*4);g.lineTo(96,100+i*4)}
+    if(side===3){const m=226-R()*50;g.moveTo(238,p);g.lineTo(m,p);g.lineTo(m-16,100+i*4);g.lineTo(160,100+i*4)}
+    g.stroke()}
+  const d=g.getImageData(0,0,S,S).data,tr=[],die=[];
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=(y*S+x)*4;const P=[(x-128)/100,(y-128)/100];if(d[k]>120)tr.push(P);else if(d[k+1]>120)die.push(P)}
+  return{tr,die}})();
+function circuit(){const isT=R()<.62,arr=isT?circ.tr:circ.die,p=arr[Math.floor(R()*arr.length)];
+  let y=G()*.01;if(!isT&&Math.abs(p[0])<.33&&Math.abs(p[1])<.33&&R()<.5)y+=R()*.06;return[[p[0]+G()*.004,y,p[1]+G()*.004],isT?1:0]}
+function chip(){const u=R(),H=.22,S=.86;
+  if(u<.5){const f=Math.floor(R()*6),a=R()*2-1,b=R()*2-1;const p=[[a*S,H,b*S],[a*S,0,b*S],[S,b*H/2+H/2,a*S],[-S,b*H/2+H/2,a*S],[a*S,b*H/2+H/2,S],[a*S,b*H/2+H/2,-S]][f];return[p[0],p[1]-.1,p[2]]}
+  if(u<.68){return[(R()*2-1)*.42,H+.02+R()*.05-.1,(R()*2-1)*.42]}
+  if(u<.95){const side=Math.floor(R()*4),i=Math.floor(R()*14),s=-S+.1+i*(2*S-.2)/13+G()*.012,t=R();let o,y;
+    if(t<.5){o=S+t*2*.2;y=H*.45}else{o=S+.2+G()*.01;y=H*.45-(t-.5)*2*.32}
+    const q=[[s,o],[s,-o],[o,s],[-o,s]][side];return[q[0],y-.1,q[1]]}
+  return[(R()*2-1)*1.6,.2+R()*1.4,(R()*2-1)*1.6]}
+
+const geo=new THREE.BufferGeometry(),A=[0,1,2,3,4].map(()=>new Float32Array(N*3)),rnd=new Float32Array(N*4);
+for(let i=0;i<N;i++){
+  const s=[sand(),ingot(),wafer(),null,chip()],c=circuit();s[3]=c[0];
+  for(let k=0;k<5;k++)A[k].set(s[k],i*3);
+  rnd.set([R(),.55+R()*R()*1.6,R(),c[1]],i*4);
+}
+A.forEach((a,k)=>geo.setAttribute(k?'p'+k:'position',new THREE.BufferAttribute(a,3)));
+geo.setAttribute('rnd',new THREE.BufferAttribute(rnd,4));
+
+const uni={uProg:{value:0},uTime:{value:0},uPx:{value:1},uSize:{value:26},
+  c0:{value:new THREE.Color('#cc2a6e')},c1:{value:new THREE.Color('#2a5aa0')},c2:{value:new THREE.Color('#3567b4')},c3:{value:new THREE.Color('#12295e')},c4:{value:new THREE.Color('#2a5aa0')}};
+const mat=new THREE.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,blending:THREE.NormalBlending,
+vertexShader:`
+attribute vec3 p1;attribute vec3 p2;attribute vec3 p3;attribute vec3 p4;attribute vec4 rnd;
+uniform float uProg,uTime,uPx,uSize;uniform vec3 c0,c1,c2,c3,c4;varying vec3 vCol;varying float vA;
+void main(){
+  float pr=min(uProg,4.0);float k=floor(min(pr,3.999));float f=pr-k;
+  float t=smoothstep(.16,.84,f);float ti=smoothstep(0.,1.,clamp((t-rnd.x*.32)/.68,0.,1.));
+  vec3 A=k<.5?position:k<1.5?p1:k<2.5?p2:p3; vec3 B=k<.5?p1:k<1.5?p2:k<2.5?p3:p4;
+  vec3 CA=k<.5?c0:k<1.5?c1:k<2.5?c2:c3; vec3 CB=k<.5?c1:k<1.5?c2:k<2.5?c3:c4;
+  float sw=ti*(1.-ti)*4.;
+  vec3 pos=mix(A,B,ti);
+  pos+=sw*vec3(sin(A.y*2.7+uTime*.9+rnd.z*6.28),cos(A.x*2.3+uTime*.7+rnd.z*3.),sin(A.z*2.9+uTime*1.1))*.55;
+  pos+=.012*vec3(sin(uTime*1.7+rnd.z*40.),cos(uTime*1.3+rnd.z*30.),sin(uTime*1.1+rnd.z*20.));
+  float wSand=k<.5?1.-ti:0.; pos.x+=wSand*.05*sin(uTime*.6+pos.y*3.+rnd.z*6.);
+  vec3 col=mix(CA,CB,ti);
+  float wW=k>.5&&k<1.5?ti:(k>1.5&&k<2.5?1.-ti:0.);
+  vec3 iri=mix(vec3(.165,.353,.627),vec3(.8,.165,.43),.5+.5*cos(6.2832*(pos.x*.35+pos.z*.45+uTime*.05)));
+  col=mix(col,iri,wW*.75);
+  float wC=k>1.5&&k<2.5?ti:(k>2.5?1.-ti:0.);
+  float pulse=pow(max(0.,sin(length(p3.xz)*9.-uTime*3.2+rnd.z*.4)),14.)*rnd.w;
+  float wF=k>2.5?ti:0.;
+  float ripple=pow(max(0.,sin(length(pos.xz)*6.-uTime*2.4)),10.);
+  float glow=1.+wC*pulse*2.6+wF*ripple*1.4;
+  col=mix(col,vec3(.8,.165,.43),clamp(wC*pulse*1.2+wF*ripple*.8,0.,1.));
+  vCol=col;vA=glow;
+  vec4 mv=modelViewMatrix*vec4(pos,1.);
+  gl_Position=projectionMatrix*mv;
+  gl_PointSize=uSize*rnd.y*uPx*(1./-mv.z)*(1.+sw*.6);
+}`,
+fragmentShader:`
+varying vec3 vCol;varying float vA;
+void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);a*=a;gl_FragColor=vec4(vCol,a*.78*min(vA,1.8));}`});
+
+const ren=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:false,powerPreference:'high-performance'});
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,100),grp=new THREE.Group();
+grp.add(new THREE.Points(geo,mat));scene.add(grp);
+// distant dust for depth
+const DN=mob?500:1200,dg=new THREE.BufferGeometry(),dp=new Float32Array(DN*3);for(let i=0;i<DN*3;i+=3){dp[i]=(R()-.5)*16;dp[i+1]=(R()-.5)*10;dp[i+2]=-3-R()*8}
+dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0x2a5aa0,size:.025,transparent:true,opacity:.35,depthWrite:false}));scene.add(dust);
+
+let W=0,H=0;
+function size(){W=cv.clientWidth;H=cv.clientHeight;const pr=Math.min(devicePixelRatio||1,2);ren.setPixelRatio(pr);ren.setSize(W,H,false);uni.uPx.value=pr*H/900*(mob?1.05:1);cam.aspect=W/H;layout()}
+function layout(){const m=W<760,rtl=L==='ar';if(m)cam.setViewOffset(W,H,0,H*.2,W,H);else cam.setViewOffset(W,H,rtl?W*.17:-W*.17,0,W,H);cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(cv);size();
+langBtn.addEventListener('click',layout);
+
+const ROTX=[.22,.12,.95,1.05,.6],DOLLY=[7.2,6.4,6.9,5.9,5.9];
+let mx=0,my=0,tmx=0,tmy=0;addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5},{passive:true});
+let cur=target(),t0=performance.now();
+const lerpArr=(arr,p)=>{const s=Math.min(p,4),k=Math.min(3,Math.floor(s)),f=s-k,t=f*f*(3-2*f);return arr[k]+(arr[k+1]-arr[k])*(s>=4?1:t)};
+function frame(now){
+  const reduce=RM.matches,time=reduce?0:(now-t0)/1000;
+  let tg=target();
+  if(reduce){cur=Math.min(4,Math.round(tg))}else cur+=(tg-cur)*.075;
+  setChapter(Math.min(4,Math.round(Math.min(cur,4)-.08)));
+  meter.style.setProperty('--p',clamp(cur/4.35).toFixed(3));
+  uni.uProg.value=cur;uni.uTime.value=time;
+  mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
+  grp.rotation.x=lerpArr(ROTX,cur)+my*.25;
+  grp.rotation.y=time*.09+cur*.55+mx*.5;
+  grp.position.y=Math.sin(time*.6)*.04;
+  cam.position.set(0,0,lerpArr(DOLLY,cur)*(W<760?Math.max(1.1,.85/Math.min(1,W/H*1.15)):1));cam.lookAt(0,0,0);
+  dust.rotation.y=time*.01+mx*.1;dust.position.y=-cur*.25;
+  ren.render(scene,cam);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);finishIntro();
+}catch(err){cv.insertAdjacentHTML('afterend','<p class="nogl">3D film unavailable in this browser.</p>');finishIntro()}
+}
+</script>
+</body>
+</html>

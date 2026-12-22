@@ -231,6 +231,13 @@ html[lang=ar] .paper h3{text-align:left}
 .earlier b{display:block;margin-bottom:4px}
 .earlier span{color:var(--muted)}
 
+.pages-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.page-card{display:flex;flex-direction:column;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--card);backdrop-filter:blur(8px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.page-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--a1) 45%,var(--line));box-shadow:var(--shadow)}
+.page-card h4{font-family:var(--fd);font-size:1.08rem;margin:10px 0 6px;line-height:1.3}
+.page-card p{color:var(--muted);font-size:.86rem;margin:0}
+.page-card .link{margin-top:auto;padding-top:14px;font-size:.84rem}
+
 /* journey */
 .journey{display:grid;grid-template-columns:1.1fr .9fr;gap:40px}
 .timeline{list-style:none;margin:0;padding:0;position:relative}
@@ -272,14 +279,14 @@ html[dir=rtl] a.cred:hover{transform:translateX(-4px)}
   .hero{grid-template-columns:1fr;min-height:auto;gap:36px}
   .stats{grid-template-columns:1fr 1fr}
   .soc,.dns,.journey,.contact{grid-template-columns:1fr}
-  .papers,.sys-grid,.more-grid,.mini-grid{grid-template-columns:1fr 1fr}
+  .papers,.sys-grid,.more-grid,.mini-grid,.pages-grid{grid-template-columns:1fr 1fr}
   .nav{display:none;position:absolute;top:64px;inset-inline-end:16px;flex-direction:column;padding:12px;border-radius:18px;background:var(--bg2);border:1px solid var(--line);box-shadow:var(--shadow)}
   .nav.open{display:flex}
   .menu{display:grid}
   .flow{max-height:120px;opacity:1}
 }
 @media (max-width:640px){
-  .papers,.sys-grid,.more-grid,.mini-grid{grid-template-columns:1fr}
+  .papers,.sys-grid,.more-grid,.mini-grid,.pages-grid{grid-template-columns:1fr}
   .detectors{grid-template-columns:repeat(3,1fr)}
   .attack-btns{grid-template-columns:1fr}
   .contact{padding:26px}
